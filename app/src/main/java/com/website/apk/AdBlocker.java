@@ -133,6 +133,36 @@ public final class AdBlocker {
             "return origAdd(type,fn,opts);" +
             "};" +
             "window.addEventListener('visibilitychange',function(e){e.stopImmediatePropagation();},true);" +
+            "var lastMeta='';" +
+            "setInterval(function(){" +
+            "if(!window.AndroidMediaBridge)return;" +
+            "var title='',artist='',playing=false;" +
+            "try{" +
+            "if(navigator.mediaSession&&navigator.mediaSession.metadata){" +
+            "title=navigator.mediaSession.metadata.title||'';" +
+            "artist=navigator.mediaSession.metadata.artist||'';" +
+            "}" +
+            "if(!title){" +
+            "var tEl=document.querySelector('[data-testid=\"context-item-info-title\"]');" +
+            "var aEl=document.querySelector('[data-testid=\"context-item-info-subtitles\"]');" +
+            "if(tEl)title=tEl.textContent.trim();" +
+            "if(aEl)artist=aEl.textContent.trim();" +
+            "}" +
+            "var pb=document.querySelector('[data-testid=\"control-button-playpause\"]');" +
+            "if(pb){" +
+            "var lbl=(pb.getAttribute('aria-label')||'').toLowerCase();" +
+            "playing=lbl.indexOf('pause')!==-1;" +
+            "}else{" +
+            "var m=document.querySelector('audio,video');" +
+            "if(m)playing=!m.paused;" +
+            "}" +
+            "}catch(e){}" +
+            "var sig=title+'|'+artist+'|'+playing;" +
+            "if(sig!==lastMeta&&(title||playing)){" +
+            "lastMeta=sig;" +
+            "window.AndroidMediaBridge.updateMetadata(title,artist,playing);" +
+            "}" +
+            "},1200);" +
             "})();";
 
     private AdBlocker() {
