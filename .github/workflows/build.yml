@@ -1,0 +1,98 @@
+name: Website to APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      website_url:
+        description: "Website URL (HTTPS)"
+        required: true
+        default: "https://blucare.65-0-74-235.sslip.io/"
+      app_name:
+        description: "Android application name"
+        required: true
+        default: "BluCare"
+      package_name:
+        description: "Unique Android package name"
+        required: true
+        default: "com.blucare.app"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate inputs
+        env:
+          WEBSITE_URL: ${{ inputs.website_url }}
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_NAME: ${{ inputs.package_name }}
+        run: |
+          python3 <<'PY'
+          import os
+          import re
+          from urllib.parse import urlparse
+
+          url = os.environ["WEBSITE_URL"].strip()
+          name = os.environ["APP_NAME"].strip()
+          package = os.environ["PACKAGE_NAME"].strip()
+
+          parsed = urlparse(url)
+          if parsed.scheme != "https" or not parsed.hostname:
+              raise ValueError(f"A valid HTTPS URL is required, got: {url!r}")
+
+          if not name or len(name) > 50:
+              raise ValueError("Application name must be 1-50 characters")
+
+          if not re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+", package):
+              raise ValueError(f"Invalid Android package name: {package!r}")
+
+          print(f"Validated: url={url}, app_name={name}, package={package}")
+          PY
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle and cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Ensure Android SDK 35
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-35" ] || [ ! -d "$ANDROID_HOME/build-tools/35.0.0" ]; then
+            yes | sdkmanager --licenses > /dev/null 2>&1 || true
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          fi
+
+      - name: Build Debug APK
+        env:
+          WEBSITE_URL: ${{ inputs.website_url }}
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_NAME: ${{ inputs.package_name }}
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace \
+            -PappPackage="$PACKAGE_NAME" \
+            -PappName="$APP_NAME" \
+            -PwebsiteUrl="$WEBSITE_URL"
+
+      - name: Prepare APK
+        run: |
+          mkdir -p output
+          cp app/build/outputs/apk/debug/app-debug.apk output/Website.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-APK
+          path: output/Website.apk
+          retention-days: 7
