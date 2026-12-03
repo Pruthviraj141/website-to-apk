@@ -5,8 +5,10 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -18,6 +20,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -35,10 +38,15 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_GEO_PERMISSION = 1002;
     private static final int REQ_MEDIA_PERMISSION = 1003;
+    private static final int REQ_NOTIFICATION_PERMISSION = 1004;
 
-    private WebView webView;
+    private FrameLayout rootLayout;
+    private BackgroundWebView webView;
     private ProgressBar progressBar;
     private LinearLayout errorLayout;
+
+    private View customView;
+    private WebChromeClient.CustomViewCallback customViewCallback;
 
     private ValueCallback<Uri[]> filePathCallback;
     private String pendingGeoOrigin;
@@ -50,16 +58,16 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        FrameLayout root = new FrameLayout(this);
-        root.setFitsSystemWindows(true);
-        root.setBackgroundColor(Color.WHITE);
+        rootLayout = new FrameLayout(this);
+        rootLayout.setFitsSystemWindows(true);
+        rootLayout.setBackgroundColor(Color.BLACK);
 
-        webView = new WebView(this);
+        webView = new BackgroundWebView(this);
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
-        root.addView(webView);
+        rootLayout.addView(webView);
 
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
@@ -70,20 +78,40 @@ public class MainActivity extends Activity {
         progressBar.setLayoutParams(progressParams);
         progressBar.setMax(100);
         progressBar.setVisibility(View.GONE);
-        root.addView(progressBar);
+        rootLayout.addView(progressBar);
 
         errorLayout = createErrorLayout();
         errorLayout.setVisibility(View.GONE);
-        root.addView(errorLayout);
+        rootLayout.addView(errorLayout);
 
-        setContentView(root);
+        setContentView(rootLayout);
 
         configureWebView();
+        startBackgroundServiceIfEnabled();
 
         if (savedInstanceState == null) {
             webView.loadUrl(getString(R.string.website_url));
         } else {
             webView.restoreState(savedInstanceState);
+        }
+    }
+
+    private void startBackgroundServiceIfEnabled() {
+        if (!BuildConfig.BACKGROUND_PLAYBACK) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQ_NOTIFICATION_PERMISSION
+            );
+        }
+        Intent serviceIntent = new Intent(this, BackgroundPlaybackService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
         }
     }
 
@@ -159,23 +187,47 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (BuildConfig.AD_BLOCKER && request != null && AdBlocker.isAdRequest(request.getUrl())) {
+                    return AdBlocker.emptyResponse();
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme();
-                if ("https".equalsIgnoreCase(scheme)) {
+                if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
                     return false;
                 }
-                if ("http".equalsIgnoreCase(scheme)) {
-                    return false;
+                if ("tel".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme)) {
+                    openExternalUri(uri);
                 }
-                openExternalUri(uri);
                 return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                if (BuildConfig.BACKGROUND_PLAYBACK) {
+                    AdBlocker.injectBackgroundPlayback(view);
+                }
+                if (BuildConfig.AD_BLOCKER) {
+                    AdBlocker.injectAdBlocker(view);
+                }
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 CookieManager.getInstance().flush();
+                if (BuildConfig.BACKGROUND_PLAYBACK) {
+                    AdBlocker.injectBackgroundPlayback(view);
+                }
+                if (BuildConfig.AD_BLOCKER) {
+                    AdBlocker.injectAdBlocker(view);
+                }
                 if (!hasMainFrameError) {
                     errorLayout.setVisibility(View.GONE);
                     webView.setVisibility(View.VISIBLE);
@@ -201,6 +253,35 @@ public class MainActivity extends Activity {
                     progressBar.setProgress(newProgress);
                 } else {
                     progressBar.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback callback) {
+                if (customView != null) {
+                    callback.onCustomViewHidden();
+                    return;
+                }
+                customView = view;
+                customViewCallback = callback;
+                webView.setVisibility(View.GONE);
+                rootLayout.addView(customView, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                ));
+            }
+
+            @Override
+            public void onHideCustomView() {
+                if (customView == null) {
+                    return;
+                }
+                rootLayout.removeView(customView);
+                customView = null;
+                webView.setVisibility(View.VISIBLE);
+                if (customViewCallback != null) {
+                    customViewCallback.onCustomViewHidden();
+                    customViewCallback = null;
                 }
             }
 
@@ -321,6 +402,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onDestroy() {
+        if (BuildConfig.BACKGROUND_PLAYBACK) {
+            stopService(new Intent(this, BackgroundPlaybackService.class));
+        }
+        super.onDestroy();
+    }
+
+    @Override
     protected void onSaveInstanceState(Bundle outState) {
         webView.saveState(outState);
         super.onSaveInstanceState(outState);
@@ -328,7 +417,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView.canGoBack()) {
+        if (customView != null) {
+            webView.getWebChromeClient().onHideCustomView();
+        } else if (webView.canGoBack()) {
             webView.goBack();
         } else {
             super.onBackPressed();
@@ -339,4 +430,3 @@ public class MainActivity extends Activity {
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 }
-
