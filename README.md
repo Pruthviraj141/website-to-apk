@@ -19,3 +19,4 @@ Lightweight, reusable Website-to-APK generator using native Android `WebView` an
 - Runtime permissions for GPS location, camera, microphone, and file upload
 - Top loading progress bar and offline retry screen
 - Strict HTTPS (no SSL certificate bypass)
+
