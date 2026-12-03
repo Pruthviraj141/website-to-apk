@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -174,12 +175,16 @@ public class MainActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING);
-        settings.setSupportZoom(true);
-        settings.setBuiltInZoomControls(true);
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
+
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -228,6 +233,7 @@ public class MainActivity extends Activity {
                 if (BuildConfig.AD_BLOCKER) {
                     AdBlocker.injectAdBlocker(view);
                 }
+                AdBlocker.injectYouTubeUx(view);
                 if (!hasMainFrameError) {
                     errorLayout.setVisibility(View.GONE);
                     webView.setVisibility(View.VISIBLE);
@@ -269,6 +275,12 @@ public class MainActivity extends Activity {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT
                 ));
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                getWindow().getDecorView().setSystemUiVisibility(
+                        View.SYSTEM_UI_FLAG_FULLSCREEN
+                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                );
             }
 
             @Override
@@ -279,6 +291,8 @@ public class MainActivity extends Activity {
                 rootLayout.removeView(customView);
                 customView = null;
                 webView.setVisibility(View.VISIBLE);
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
                 if (customViewCallback != null) {
                     customViewCallback.onCustomViewHidden();
                     customViewCallback = null;
@@ -422,8 +436,24 @@ public class MainActivity extends Activity {
         } else if (webView.canGoBack()) {
             webView.goBack();
         } else {
-            super.onBackPressed();
+            String currentUrl = webView.getUrl();
+            String homeUrl = getString(R.string.website_url);
+            if (currentUrl != null && !isHomeUrl(currentUrl, homeUrl)) {
+                webView.loadUrl(homeUrl);
+            } else {
+                super.onBackPressed();
+            }
         }
+    }
+
+    private boolean isHomeUrl(String currentUrl, String homeUrl) {
+        Uri cur = Uri.parse(currentUrl);
+        Uri home = Uri.parse(homeUrl);
+        String curPath = cur.getPath() == null ? "/" : cur.getPath();
+        String homePath = home.getPath() == null ? "/" : home.getPath();
+        if (curPath.isEmpty()) curPath = "/";
+        if (homePath.isEmpty()) homePath = "/";
+        return curPath.equals(homePath) && cur.getQuery() == null;
     }
 
     private int dpToPx(int dp) {

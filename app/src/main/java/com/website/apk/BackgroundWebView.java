@@ -19,3 +19,4 @@ public class BackgroundWebView extends WebView {
         }
     }
 }
+
