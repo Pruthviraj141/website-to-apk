@@ -14,6 +14,7 @@ import android.os.PowerManager;
 
 public class BackgroundPlaybackService extends Service {
 
+    public static final String ACTION_TOGGLE_PLAYBACK = "com.website.apk.ACTION_TOGGLE_PLAYBACK";
     private static final String CHANNEL_ID = "background_playback_channel";
     private static final int NOTIFICATION_ID = 101;
     private PowerManager.WakeLock wakeLock;
@@ -35,6 +36,12 @@ public class BackgroundPlaybackService extends Service {
                 this, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
+        Intent toggleIntent = new Intent(ACTION_TOGGLE_PLAYBACK);
+        toggleIntent.setPackage(getPackageName());
+        PendingIntent togglePendingIntent = PendingIntent.getBroadcast(
+                this, 1, toggleIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CHANNEL_ID)
                 : new Notification.Builder(this);
@@ -44,6 +51,7 @@ public class BackgroundPlaybackService extends Service {
                 .setContentText("Background playback active")
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentIntent(pendingIntent)
+                .addAction(android.R.drawable.ic_media_pause, "Play / Pause", togglePendingIntent)
                 .setOngoing(true)
                 .build();
 
@@ -87,4 +95,3 @@ public class BackgroundPlaybackService extends Service {
         }
     }
 }
-

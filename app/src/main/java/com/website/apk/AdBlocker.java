@@ -165,6 +165,34 @@ public final class AdBlocker {
             "(function(){" +
             "if(window.__ytUxActive)return;" +
             "window.__ytUxActive=true;" +
+            "var uxStyle=document.createElement('style');" +
+            "uxStyle.textContent='body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}';" +
+            "(document.head||document.documentElement).appendChild(uxStyle);" +
+            "var lastKey=location.pathname+location.search;" +
+            "var restoreTimer=null;" +
+            "function saveScroll(){" +
+            "if(location.pathname.indexOf('/watch')!==0){" +
+            "try{sessionStorage.setItem('__ytScroll_'+lastKey,String(window.scrollY||0));}catch(e){}" +
+            "}" +
+            "}" +
+            "function restoreScroll(){" +
+            "var key=location.pathname+location.search;" +
+            "lastKey=key;" +
+            "if(location.pathname.indexOf('/watch')===0)return;" +
+            "var saved=0;" +
+            "try{saved=parseInt(sessionStorage.getItem('__ytScroll_'+key)||'0',10);}catch(e){}" +
+            "if(!saved||saved<=0)return;" +
+            "if(restoreTimer)clearInterval(restoreTimer);" +
+            "var tries=0;" +
+            "restoreTimer=setInterval(function(){" +
+            "tries++;" +
+            "window.scrollTo(0,saved);" +
+            "if(Math.abs(window.scrollY-saved)<10||tries>=15){clearInterval(restoreTimer);restoreTimer=null;}" +
+            "},100);" +
+            "}" +
+            "window.addEventListener('scroll',saveScroll,{passive:true});" +
+            "window.addEventListener('popstate',function(){setTimeout(restoreScroll,80);});" +
+            "document.addEventListener('yt-navigate-finish',function(){setTimeout(restoreScroll,80);});" +
             "var startY=0,tracking=false;" +
             "document.addEventListener('touchstart',function(e){" +
             "if(e.touches.length!==1)return;" +

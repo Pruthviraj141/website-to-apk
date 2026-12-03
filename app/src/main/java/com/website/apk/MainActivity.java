@@ -3,7 +3,10 @@ package com.website.apk;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -55,6 +58,18 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingMediaRequest;
     private boolean hasMainFrameError = false;
 
+    private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(intent.getAction()) && webView != null) {
+                webView.evaluateJavascript(
+                        "(function(){var v=document.querySelector('video');if(v){if(v.paused){v.play();}else{v.pause();}}})();",
+                        null
+                );
+            }
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -89,6 +104,7 @@ public class MainActivity extends Activity {
 
         configureWebView();
         startBackgroundServiceIfEnabled();
+        registerPlaybackReceiver();
 
         if (savedInstanceState == null) {
             webView.loadUrl(getString(R.string.website_url));
@@ -113,6 +129,15 @@ public class MainActivity extends Activity {
             startForegroundService(serviceIntent);
         } else {
             startService(serviceIntent);
+        }
+    }
+
+    private void registerPlaybackReceiver() {
+        IntentFilter filter = new IntentFilter(BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(playbackReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(playbackReceiver, filter);
         }
     }
 
@@ -417,6 +442,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try {
+            unregisterReceiver(playbackReceiver);
+        } catch (IllegalArgumentException ignored) {
+        }
         if (BuildConfig.BACKGROUND_PLAYBACK) {
             stopService(new Intent(this, BackgroundPlaybackService.class));
         }
