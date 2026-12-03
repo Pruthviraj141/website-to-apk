@@ -5,15 +5,10 @@ plugins {
 def appPackage = project.findProperty('appPackage') ?: 'com.blucare.app'
 def appName = project.findProperty('appName') ?: 'BluCare'
 def websiteUrl = project.findProperty('websiteUrl') ?: 'https://blucare.65-0-74-235.sslip.io/'
-def adBlocker = (project.findProperty('adBlocker') ?: 'true').toBoolean()
 
 android {
     namespace 'com.website.apk'
     compileSdk 35
-
-    buildFeatures {
-        buildConfig true
-    }
 
     defaultConfig {
         applicationId appPackage
@@ -24,7 +19,6 @@ android {
 
         resValue 'string', 'app_name', appName
         resValue 'string', 'website_url', websiteUrl
-        buildConfigField 'boolean', 'AD_BLOCKER', "${adBlocker}"
     }
 
     buildTypes {

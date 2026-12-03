@@ -18,7 +18,6 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -160,14 +159,6 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (BuildConfig.AD_BLOCKER && request != null && AdBlocker.isAdRequest(request.getUrl())) {
-                    return AdBlocker.emptyResponse();
-                }
-                return super.shouldInterceptRequest(view, request);
-            }
-
-            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme();
@@ -185,9 +176,6 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 CookieManager.getInstance().flush();
-                if (BuildConfig.AD_BLOCKER) {
-                    AdBlocker.inject(view);
-                }
                 if (!hasMainFrameError) {
                     errorLayout.setVisibility(View.GONE);
                     webView.setVisibility(View.VISIBLE);

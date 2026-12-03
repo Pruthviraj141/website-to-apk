@@ -15,11 +15,6 @@ on:
         description: "Unique Android package name"
         required: true
         default: "com.blucare.app"
-      ad_blocker:
-        description: "Enable built-in ad/tracker blocker"
-        required: false
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -84,13 +79,11 @@ jobs:
           WEBSITE_URL: ${{ inputs.website_url }}
           APP_NAME: ${{ inputs.app_name }}
           PACKAGE_NAME: ${{ inputs.package_name }}
-          AD_BLOCKER: ${{ inputs.ad_blocker }}
         run: |
           gradle assembleDebug --no-daemon --stacktrace \
             -PappPackage="$PACKAGE_NAME" \
             -PappName="$APP_NAME" \
-            -PwebsiteUrl="$WEBSITE_URL" \
-            -PadBlocker="$AD_BLOCKER"
+            -PwebsiteUrl="$WEBSITE_URL"
 
       - name: Prepare APK
         run: |
