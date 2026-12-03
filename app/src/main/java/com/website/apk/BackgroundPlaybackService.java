@@ -14,7 +14,9 @@ import android.os.PowerManager;
 
 public class BackgroundPlaybackService extends Service {
 
+    public static final String ACTION_PREVIOUS = "com.website.apk.ACTION_PREVIOUS";
     public static final String ACTION_TOGGLE_PLAYBACK = "com.website.apk.ACTION_TOGGLE_PLAYBACK";
+    public static final String ACTION_NEXT = "com.website.apk.ACTION_NEXT";
     private static final String CHANNEL_ID = "background_playback_channel";
     private static final int NOTIFICATION_ID = 101;
     private PowerManager.WakeLock wakeLock;
@@ -36,12 +38,6 @@ public class BackgroundPlaybackService extends Service {
                 this, 0, openIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        Intent toggleIntent = new Intent(ACTION_TOGGLE_PLAYBACK);
-        toggleIntent.setPackage(getPackageName());
-        PendingIntent togglePendingIntent = PendingIntent.getBroadcast(
-                this, 1, toggleIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CHANNEL_ID)
                 : new Notification.Builder(this);
@@ -51,7 +47,9 @@ public class BackgroundPlaybackService extends Service {
                 .setContentText("Background playback active")
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentIntent(pendingIntent)
-                .addAction(android.R.drawable.ic_media_pause, "Play / Pause", togglePendingIntent)
+                .addAction(android.R.drawable.ic_media_previous, "Prev", actionPendingIntent(ACTION_PREVIOUS, 1))
+                .addAction(android.R.drawable.ic_media_pause, "Play/Pause", actionPendingIntent(ACTION_TOGGLE_PLAYBACK, 2))
+                .addAction(android.R.drawable.ic_media_next, "Next", actionPendingIntent(ACTION_NEXT, 3))
                 .setOngoing(true)
                 .build();
 
@@ -60,6 +58,14 @@ public class BackgroundPlaybackService extends Service {
         } else {
             startForeground(NOTIFICATION_ID, notification);
         }
+    }
+
+    private PendingIntent actionPendingIntent(String action, int requestCode) {
+        Intent intent = new Intent(action);
+        intent.setPackage(getPackageName());
+        return PendingIntent.getBroadcast(
+                this, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
     }
 
     @Override

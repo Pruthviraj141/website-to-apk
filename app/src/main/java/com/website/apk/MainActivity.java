@@ -61,9 +61,23 @@ public class MainActivity extends Activity {
     private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(intent.getAction()) && webView != null) {
+            if (webView == null || intent == null || intent.getAction() == null) {
+                return;
+            }
+            String action = intent.getAction();
+            if (BackgroundPlaybackService.ACTION_PREVIOUS.equals(action)) {
                 webView.evaluateJavascript(
-                        "(function(){var v=document.querySelector('video');if(v){if(v.paused){v.play();}else{v.pause();}}})();",
+                        "(function(){var b=document.querySelector('[data-testid=\"control-button-skip-back\"],button[aria-label*=\"Previous\"]');if(b)b.click();})();",
+                        null
+                );
+            } else if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(action)) {
+                webView.evaluateJavascript(
+                        "(function(){var b=document.querySelector('[data-testid=\"control-button-playpause\"]');if(b){b.click();return;}var m=document.querySelector('audio,video');if(m){if(m.paused){m.play();}else{m.pause();}}})();",
+                        null
+                );
+            } else if (BackgroundPlaybackService.ACTION_NEXT.equals(action)) {
+                webView.evaluateJavascript(
+                        "(function(){var b=document.querySelector('[data-testid=\"control-button-skip-forward\"],button[aria-label*=\"Next\"]');if(b)b.click();})();",
                         null
                 );
             }
@@ -133,7 +147,10 @@ public class MainActivity extends Activity {
     }
 
     private void registerPlaybackReceiver() {
-        IntentFilter filter = new IntentFilter(BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK);
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(BackgroundPlaybackService.ACTION_PREVIOUS);
+        filter.addAction(BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK);
+        filter.addAction(BackgroundPlaybackService.ACTION_NEXT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(playbackReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
