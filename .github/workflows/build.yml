@@ -15,11 +15,6 @@ on:
         description: "Unique Android package name"
         required: true
         default: "com.blucare.app"
-      desktop_mode:
-        description: "Spoof Desktop Chrome User-Agent"
-        required: false
-        type: boolean
-        default: false
       ad_blocker:
         description: "Enable built-in ad/tracker blocker"
         required: false
@@ -89,14 +84,12 @@ jobs:
           WEBSITE_URL: ${{ inputs.website_url }}
           APP_NAME: ${{ inputs.app_name }}
           PACKAGE_NAME: ${{ inputs.package_name }}
-          DESKTOP_MODE: ${{ inputs.desktop_mode }}
           AD_BLOCKER: ${{ inputs.ad_blocker }}
         run: |
           gradle assembleDebug --no-daemon --stacktrace \
             -PappPackage="$PACKAGE_NAME" \
             -PappName="$APP_NAME" \
             -PwebsiteUrl="$WEBSITE_URL" \
-            -PdesktopMode="$DESKTOP_MODE" \
             -PadBlocker="$AD_BLOCKER"
 
       - name: Prepare APK

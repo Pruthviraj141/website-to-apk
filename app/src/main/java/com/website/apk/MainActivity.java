@@ -28,9 +28,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class MainActivity extends Activity {
@@ -38,32 +36,6 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_GEO_PERMISSION = 1002;
     private static final int REQ_MEDIA_PERMISSION = 1003;
-
-    private static final String DESKTOP_USER_AGENT =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-
-    private static final List<String> AD_HOSTS = Arrays.asList(
-            "doubleclick.net",
-            "googlesyndication.com",
-            "googleadservices.com",
-            "adservice.google.com",
-            "googletagmanager.com",
-            "google-analytics.com",
-            "analytics.google.com",
-            "adnxs.com",
-            "ads.pubmatic.com",
-            "criteo.com",
-            "taboola.com",
-            "outbrain.com",
-            "scorecardresearch.com",
-            "moatads.com",
-            "amazon-adsystem.com",
-            "rubiconproject.com",
-            "openx.net",
-            "casalemedia.com",
-            "advertising.com",
-            "ads-twitter.com"
-    );
 
     private WebView webView;
     private ProgressBar progressBar;
@@ -174,15 +146,13 @@ public class MainActivity extends Activity {
         settings.setGeolocationEnabled(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING);
         settings.setSupportZoom(true);
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
-        if (BuildConfig.DESKTOP_MODE) {
-            settings.setUserAgentString(DESKTOP_USER_AGENT);
-        }
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -191,15 +161,8 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (BuildConfig.AD_BLOCKER && request != null && request.getUrl() != null) {
-                    String host = request.getUrl().getHost();
-                    if (isAdHost(host)) {
-                        return new WebResourceResponse(
-                                "text/plain",
-                                "utf-8",
-                                new ByteArrayInputStream(new byte[0])
-                        );
-                    }
+                if (BuildConfig.AD_BLOCKER && request != null && AdBlocker.isAdRequest(request.getUrl())) {
+                    return AdBlocker.emptyResponse();
                 }
                 return super.shouldInterceptRequest(view, request);
             }
@@ -222,6 +185,9 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 CookieManager.getInstance().flush();
+                if (BuildConfig.AD_BLOCKER) {
+                    AdBlocker.inject(view);
+                }
                 if (!hasMainFrameError) {
                     errorLayout.setVisibility(View.GONE);
                     webView.setVisibility(View.VISIBLE);
@@ -305,19 +271,6 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-    }
-
-    private boolean isAdHost(String host) {
-        if (host == null) {
-            return false;
-        }
-        String lower = host.toLowerCase();
-        for (String adHost : AD_HOSTS) {
-            if (lower.equals(adHost) || lower.endsWith("." + adHost)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void openExternalUri(Uri uri) {
