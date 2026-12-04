@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c121a">
+  <meta name="theme-color" content="#09090b">
   <meta name="color-scheme" content="dark">
   <title>Auralis — A little more play</title>
   <meta name="description" content="Auralis is a personal, unofficial collection of lightweight Android WebView apps for video and music. Explore the apps and installation guide.">
@@ -20,15 +20,15 @@
 
   <style>
     :root {
-      --bg: #0c121a;
-      --panel: #141e2a;
-      --text: #f4f0e9;
-      --muted: #b0bac7;
-      --amber: #f8bc82;
-      --ice: #b2deee;
-      --line: rgba(220, 232, 246, .15);
+      --bg: #09090b;
+      --panel: #111114;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --amber: #f4f4f5;
+      --ice: #22c55e;
+      --line: rgba(255, 255, 255, .1);
       --ease: ease-out;
-      --radius: 28px;
+      --radius: 24px;
       --max: 1160px;
     }
 
@@ -446,7 +446,7 @@
     .card-download { margin-top: auto; }
 
     /* Install guide */
-    .install-section { border-block: 1px solid var(--line); background: #0f1721; }
+    .install-section { border-block: 1px solid var(--line); background: #0d0d10; }
     .install-guide { position: relative; margin-top: 40px; }
     .steps { position: relative; z-index: 10; display: grid; list-style: none; padding: 0; margin: 0; }
     .step { display: grid; grid-template-columns: 56px 1fr; gap: 18px; min-height: 174px; padding-bottom: 32px; }
@@ -632,10 +632,6 @@
       <div class="nav-links">
         <a href="#apps">The apps</a>
         <a href="#install">Installation</a>
-        <button class="motion-button" id="motion-toggle" type="button" aria-pressed="false" hidden>
-          <span class="motion-icon" aria-hidden="true"></span>
-          <span id="motion-label">Pause motion</span>
-        </button>
       </div>
     </nav>
   </header>
@@ -1008,14 +1004,6 @@
       function syncMotion() {
         const enabled = motionEnabled();
         root.classList.toggle("motion-off", !enabled);
-        motionButton.setAttribute("aria-pressed", String(!enabled));
-        motionButton.disabled = reducedMotion.matches;
-        motionLabel.textContent = reducedMotion.matches
-          ? "Reduced motion"
-          : userPaused ? "Resume motion" : "Pause motion";
-        motionButton.title = reducedMotion.matches
-          ? "Motion is disabled by your device preference."
-          : "Pause or resume decorative animation.";
 
         if (!enabled) {
           tiltCards.forEach(resetTilt);
@@ -1069,12 +1057,6 @@
         userPaused = true;
         guideVisible = true;
       }
-
-      motionButton.hidden = false;
-      motionButton.addEventListener("click", () => {
-        userPaused = !userPaused;
-        syncMotion();
-      });
 
       if (reducedMotion.addEventListener) {
         reducedMotion.addEventListener("change", syncMotion);
