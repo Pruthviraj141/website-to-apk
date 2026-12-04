@@ -11,6 +11,7 @@ import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -23,6 +24,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -259,7 +261,7 @@ public class MainActivity extends Activity {
 
     @SuppressLint("ClickableViewAccessibility")
     private void setupPlayerGestures() {
-        final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        final float touchSlop = ViewConfiguration.get(this).getScaledTouchSlop() * 0.75f;
 
         playerWebView.setOnTouchListener(new View.OnTouchListener() {
             private float downX, downY;
@@ -314,7 +316,7 @@ public class MainActivity extends Activity {
                             float dyUp = event.getRawY() - downY;
                             tracking = false;
                             dragging = false;
-                            if (dyUp > dpToPx(70)) {
+                            if (dyUp > dpToPx(55)) {
                                 playerContainer.setTranslationY(0f);
                                 playerContainer.setScaleX(1f);
                                 playerContainer.setScaleY(1f);
@@ -898,11 +900,7 @@ public class MainActivity extends Activity {
                         ViewGroup.LayoutParams.MATCH_PARENT
                 ));
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-                getWindow().getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_FULLSCREEN
-                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                );
+                setFullscreenImmersive(true);
             }
 
             @Override
@@ -917,7 +915,7 @@ public class MainActivity extends Activity {
                     playerContainer.setVisibility(View.VISIBLE);
                 }
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+                setFullscreenImmersive(false);
                 if (customViewCallback != null) {
                     customViewCallback.onCustomViewHidden();
                     customViewCallback = null;
@@ -979,6 +977,51 @@ public class MainActivity extends Activity {
                 return true;
             }
         };
+    }
+
+    private void setFullscreenImmersive(boolean immersive) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = immersive
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+            getWindow().setAttributes(lp);
+        }
+        rootLayout.setFitsSystemWindows(!immersive);
+        if (immersive) {
+            progressBar.setVisibility(View.GONE);
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            );
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (customView != null) {
+            setFullscreenImmersive(true);
+            return;
+        }
+        if (playerState == PlayerState.EXPANDED && playerWebView != null) {
+            if (newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                setFullscreenImmersive(true);
+                playerWebView.evaluateJavascript(
+                        "(function(){var s=document.getElementById('__landscapeFullStyle');if(!s){s=document.createElement('style');s.id='__landscapeFullStyle';s.textContent='#player-container-id,.player-container,#movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:99999!important;background:#000!important;}video{width:100%!important;height:100%!important;object-fit:contain!important;}';document.head.appendChild(s);}})();",
+                        null
+                );
+            } else {
+                setFullscreenImmersive(false);
+                playerWebView.evaluateJavascript(
+                        "(function(){var s=document.getElementById('__landscapeFullStyle');if(s)s.remove();})();",
+                        null
+                );
+            }
+        }
     }
 
     private void openExternalUri(Uri uri) {
