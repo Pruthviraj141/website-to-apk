@@ -1,159 +1,1163 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>App Downloads — YouTube &amp; Spotify</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c121a">
+  <meta name="color-scheme" content="dark">
+  <title>Auralis — A little more play</title>
+  <meta name="description" content="Auralis is a personal, unofficial collection of lightweight Android WebView apps for video and music. Explore the apps and installation guide.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Auralis — A little more play">
+  <meta property="og:description" content="Two lightweight Android WebView apps. One personal project. Explore video, music and the installation guide.">
+  <meta property="og:site_name" content="Auralis">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Auralis — A little more play">
+  <meta name="twitter:description" content="A personal, unofficial collection of Android WebView apps for video and music.">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='19' fill='%230c121a'/%3E%3Cpath d='M18 45 32 16l14 29M24 34h16' fill='none' stroke='%23f8bc82' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
   <style>
     :root {
-      --bg: #0f0f12;
-      --card: #18181d;
-      --border: #27272f;
-      --text: #f4f4f6;
-      --muted: #a1a1aa;
-      --yt: #ff0033;
-      --sp: #1db954;
+      --bg: #0c121a;
+      --panel: #141e2a;
+      --text: #f4f0e9;
+      --muted: #b0bac7;
+      --amber: #f8bc82;
+      --ice: #b2deee;
+      --line: rgba(220, 232, 246, .15);
+      --ease: ease-out;
+      --radius: 28px;
+      --max: 1160px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      min-width: 320px;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    a { color: inherit; text-underline-offset: 5px; }
+    button, summary { touch-action: manipulation; }
+    button:disabled { cursor: default; }
+    svg { display: block; max-width: 100%; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    ::selection { color: var(--bg); background: var(--amber); }
+    :focus-visible {
+      outline: 3px solid var(--ice);
+      outline-offset: 5px;
+    }
+    [id] { scroll-margin-top: 100px; }
+    .container { width: min(var(--max), calc(100% - 40px)); margin-inline: auto; }
+    .muted { color: var(--muted); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 50;
+      padding: 12px 20px;
+      background: var(--text);
+      color: var(--bg);
+      border-radius: 10px;
+      transform: translateY(-160%);
+    }
+    .skip:focus { transform: translateY(0); }
+
+    /* Navigation */
+    .site-header { position: relative; z-index: 20; border-bottom: 1px solid var(--line); }
+    .nav {
+      min-height: 86px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      padding: 32px 16px 48px;
-      line-height: 1.5;
-    }
-    .wrap { width: 100%; max-width: 720px; }
-    header { text-align: center; margin-bottom: 32px; }
-    header h1 { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.02em; }
-    header p { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
       justify-content: space-between;
+      gap: 16px;
     }
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      width: fit-content;
-    }
-    .badge-yt { background: rgba(255, 0, 51, 0.15); color: #ff4d6d; }
-    .badge-sp { background: rgba(29, 185, 84, 0.15); color: #1db954; }
-    .card h2 { font-size: 1.35rem; margin-bottom: 8px; }
-    .card ul {
-      list-style: none;
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin: 12px 0 22px;
-    }
-    .card ul li { padding: 4px 0; }
-    .card ul li::before { content: "✓ "; color: var(--text); font-weight: 600; }
-    .btn {
-      display: block;
-      text-align: center;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 750;
       text-decoration: none;
-      font-weight: 600;
-      padding: 13px 18px;
-      border-radius: 12px;
-      font-size: 0.98rem;
-      transition: opacity 0.15s ease;
     }
-    .btn:active { opacity: 0.85; }
-    .btn-yt { background: var(--yt); color: #fff; }
-    .btn-sp { background: var(--sp); color: #000; }
-    .steps {
-      margin-top: 28px;
-      background: var(--card);
-      border: 1px solid var(--border);
+    .brand-mark { width: 32px; height: 32px; color: var(--amber); }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--muted); font-size: .88rem; text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+    .motion-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255,255,255,.03);
+      cursor: pointer;
+      font-size: .75rem;
+    }
+    .motion-icon { width: 12px; height: 12px; display: flex; justify-content: center; gap: 3px; }
+    .motion-icon::before, .motion-icon::after {
+      content: "";
+      width: 3px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    /* Hero */
+    .hero { position: relative; isolation: isolate; overflow: hidden; }
+    .hero-grid {
+      min-height: 780px;
+      padding-block: 72px 60px;
+      display: grid;
+      align-items: center;
+      gap: 40px;
+    }
+    .ambient {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .ambient-orb {
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      right: -190px;
+      top: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(248,188,130,.11), rgba(178,222,238,.035) 48%, transparent 70%);
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .2;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at 75% 45%, #000, transparent 70%);
+    }
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--amber);
+      opacity: .35;
+      animation: particle-drift 8s ease-in-out infinite alternate;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--amber);
+      font-size: .74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+    h1 { font-size: clamp(3.5rem, 9.2vw, 7.7rem); font-weight: 650; margin-top: 24px; }
+    .headline-line { display: block; overflow: hidden; padding-bottom: .08em; }
+    .headline-piece { display: block; }
+    .headline-accent {
+      color: var(--amber);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 400;
+    }
+    .js .hero.in-view .headline-piece { animation: headline-in .9s var(--ease) both; }
+    .js .hero.in-view .headline-line:nth-child(2) .headline-piece { animation-delay: .13s; }
+    .hero-copy { position: relative; z-index: 10; }
+    .hero-description { max-width: 460px; margin-top: 24px; color: var(--muted); font-size: 1.05rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
+    .button {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 54px;
+      padding: 14px 23px;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: var(--amber);
+      color: #17130f;
+      font-size: .9rem;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s var(--ease), opacity .18s var(--ease);
+    }
+    .button:hover { transform: translateY(-3px); }
+    .button:active { transform: translateY(1px) scale(.98); }
+    .button svg { width: 19px; height: 19px; flex-shrink: 0; transition: transform .18s var(--ease); }
+    .button:hover svg { transform: translateY(2px); }
+    .button-secondary { color: var(--text); background: transparent; border-color: var(--line); }
+    .ripple {
+      position: absolute;
+      z-index: -1;
+      width: 24px;
+      height: 24px;
+      margin: -12px;
+      border-radius: 50%;
+      background: currentColor;
+      pointer-events: none;
+    }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: .75rem; margin-top: 24px; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-meta span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--amber); }
+
+    /* Original phone illustration */
+    .hero-art { position: relative; display: grid; place-items: center; min-height: 450px; }
+    .orbit {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border: 1px solid rgba(178,222,238,.17);
+      border-radius: 50%;
+      transform: rotate(-25deg) scaleY(.75);
+    }
+    .orbit-two { width: 440px; height: 440px; transform: rotate(30deg) scaleY(.8); opacity: .45; }
+    .orbit-dot {
+      position: absolute;
+      inset: -5px;
+      border-radius: inherit;
+      animation: spin 22s linear infinite;
+    }
+    .orbit-dot::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ice);
+      box-shadow: 0 0 18px rgba(178,222,238,.4);
+    }
+    .phone-float { position: relative; animation: float 6s ease-in-out infinite; }
+    .phone {
+      position: relative;
+      width: 222px;
+      height: 414px;
+      border: 1px solid #536171;
+      border-radius: 36px;
+      padding: 10px;
+      background: linear-gradient(130deg, #39414b, #101821 30%, #252f3a);
+      box-shadow: 20px 32px 50px rgba(0,0,0,.3), inset 0 0 0 3px #151d27;
+      transform: rotate(-9deg);
+    }
+    .phone::after {
+      content: "";
+      position: absolute;
+      width: 3px;
+      height: 50px;
+      right: -4px;
+      top: 95px;
+      border-radius: 3px;
+      background: #677482;
+    }
+    .phone-screen {
+      position: relative;
+      height: 100%;
+      border-radius: 27px;
+      padding: 29px 17px 18px;
+      overflow: hidden;
+      background: #151e2a;
+    }
+    .phone-camera {
+      position: absolute;
+      width: 58px;
+      height: 15px;
+      border-radius: 20px;
+      top: 10px;
+      left: calc(50% - 29px);
+      background: #080d13;
+    }
+    .screen-heading { display: flex; justify-content: space-between; color: #c6ced8; font-size: 9px; }
+    .screen-cover { margin: 18px 0; padding: 12px; border-radius: 20px; background: #1c2a37; }
+    .screen-cover svg { width: 100%; height: 134px; }
+    .cover-disc { transform-origin: 80px 72px; animation: spin 24s linear infinite; }
+    .screen-title { font-size: 15px; font-weight: 650; }
+    .screen-subtitle { color: var(--muted); font-size: 9px; margin-top: 3px; }
+    .waveform { display: flex; align-items: center; justify-content: center; gap: 5px; height: 44px; }
+    .waveform i {
+      width: 4px;
+      height: var(--h, 24px);
+      border-radius: 9px;
+      background: var(--ice);
+      animation: wave 1.2s ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+    .phone-controls { display: flex; align-items: center; justify-content: center; gap: 25px; }
+    .control-dot { width: 5px; height: 5px; border-radius: 50%; background: #b0bac7; }
+    .control-play { display: grid; place-items: center; width: 33px; height: 33px; border-radius: 50%; background: var(--amber); color: #17130f; }
+    .control-play svg { width: 12px; height: 12px; }
+    .phone-home { width: 55px; height: 3px; margin: 14px auto 0; border-radius: 3px; background: #82909d; }
+
+    .floating-label {
+      position: absolute;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1px solid rgba(220,232,246,.2);
+      border-radius: 17px;
+      background: rgba(26,38,50,.94);
+      box-shadow: 0 16px 35px rgba(0,0,0,.2);
+      font-size: .73rem;
+    }
+    .floating-label svg { width: 23px; height: 23px; color: var(--amber); }
+    .label-top { top: 40px; right: -2px; animation: float 7s ease-in-out infinite reverse; }
+    .label-bottom { bottom: 25px; left: -2px; animation: float 5s ease-in-out infinite; }
+    .label-title { display: block; font-weight: 650; }
+    .label-caption { display: block; color: var(--muted); font-size: .65rem; }
+    .mini-progress { width: 96px; height: 3px; margin-top: 7px; overflow: hidden; border-radius: 10px; background: #3a4652; }
+    .mini-progress::after {
+      content: "";
+      display: block;
+      height: 100%;
+      background: var(--amber);
+      transform-origin: left;
+      animation: download-demo 4s ease-in-out infinite;
+    }
+    .art-caption { position: absolute; bottom: -15px; color: var(--muted); font-size: .65rem; }
+
+    /* Section structure */
+    .section { padding-block: 78px; }
+    .section-heading { display: flex; flex-direction: column; gap: 18px; margin-bottom: 32px; }
+    .section-heading h2 { font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 600; margin-top: 15px; }
+    .section-heading p { color: var(--muted); max-width: 380px; }
+    .section-number { color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+    .project-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 26px;
+      padding: 18px 20px;
+      border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 20px 24px;
-    }
-    .steps h3 { font-size: 1.05rem; margin-bottom: 10px; }
-    .steps ol {
-      padding-left: 20px;
+      background: rgba(255,255,255,.025);
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: .82rem;
     }
-    .steps li { margin: 6px 0; }
-    footer {
-      margin-top: 32px;
-      text-align: center;
+    .project-note svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px; color: var(--amber); }
+
+    /* App cards */
+    .app-grid { display: grid; gap: 24px; perspective: 1000px; }
+    .app-shell { min-width: 0; }
+    .app-card {
+      --accent: var(--amber);
+      position: relative;
+      height: 100%;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(36,48,62,.78), rgba(18,27,38,.92));
+      overflow: hidden;
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform .18s var(--ease);
+    }
+    @supports (backdrop-filter: blur(10px)) {
+      .app-card { backdrop-filter: blur(10px); }
+    }
+    .app-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid var(--accent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s var(--ease);
+    }
+    .app-card:hover::before, .app-card:focus-within::before { opacity: .6; }
+    .app-card::after {
+      content: "";
+      position: absolute;
+      top: -70px;
+      right: -70px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(248,188,130,.1), transparent 70%);
+      pointer-events: none;
+    }
+    .music-card { --accent: var(--ice); }
+    .music-card::after { background: radial-gradient(circle, rgba(178,222,238,.1), transparent 70%); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .version {
+      display: inline-flex;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: .69rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
-    footer a { color: var(--text); text-decoration: none; }
+    .card-index { color: var(--accent); font-size: .73rem; }
+    .app-art { display: grid; place-items: center; height: 150px; margin-block: 12px 8px; }
+    .play-art { width: 140px; height: 140px; overflow: visible; }
+    .play-ring { transform-origin: 70px 70px; animation: play-pulse 3s ease-out infinite; }
+    .play-ring-two { animation-delay: 1.5s; }
+    .play-core { transform-origin: 70px 70px; animation: gentle-turn 6s ease-in-out infinite; }
+    .large-wave { gap: 8px; height: 100px; }
+    .large-wave i { width: 7px; background: var(--ice); }
+    .app-card h3 { font-size: 2rem; font-weight: 600; }
+    .website { color: var(--muted); font-size: .86rem; margin-top: 8px; }
+    .website a { color: var(--accent); }
+    .features { list-style: none; padding: 0; margin: 26px 0; display: grid; gap: 12px; }
+    .features li { display: flex; align-items: flex-start; gap: 10px; color: #d0d7df; font-size: .86rem; }
+    .features li::before { content: "↗"; color: var(--accent); flex-shrink: 0; }
+    .download-button { width: 100%; justify-content: space-between; margin-top: 8px; }
+    .music-card .download-button { background: var(--ice); }
+    .file-note { color: var(--muted); font-size: .68rem; text-align: center; margin-top: 12px; overflow-wrap: anywhere; }
+    .card-content { display: flex; flex-direction: column; height: 100%; }
+    .card-download { margin-top: auto; }
+
+    /* Install guide */
+    .install-section { border-block: 1px solid var(--line); background: #0f1721; }
+    .install-guide { position: relative; margin-top: 40px; }
+    .steps { position: relative; z-index: 10; display: grid; list-style: none; padding: 0; margin: 0; }
+    .step { display: grid; grid-template-columns: 56px 1fr; gap: 18px; min-height: 174px; padding-bottom: 32px; }
+    .step-number {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      border: 1px solid #52606d;
+      border-radius: 50%;
+      background: #15202c;
+      color: var(--muted);
+      font-size: .85rem;
+      font-variant-numeric: tabular-nums;
+      transition: transform .18s var(--ease);
+    }
+    .step.is-reached .step-number { color: #17130f; background: var(--amber); border-color: var(--amber); }
+    .step h3 { font-size: 1.15rem; margin: 6px 0 12px; }
+    .step p { font-size: .87rem; color: var(--muted); max-width: 320px; }
+    .step strong { color: var(--text); font-weight: 600; }
+    .guide-track {
+      position: absolute;
+      width: 2px;
+      left: 27px;
+      top: 28px;
+      bottom: calc(33.333% - 28px);
+      background: #34414f;
+      overflow: hidden;
+    }
+    .guide-fill { width: 100%; height: 100%; background: var(--amber); transform: scaleY(0); transform-origin: top; }
+    .permission-note { max-width: 760px; margin-top: 8px; color: var(--muted); font-size: .84rem; }
+    .permission-note strong { color: var(--amber); font-weight: 600; }
+
+    /* FAQ */
+    .faq-layout { display: grid; gap: 34px; }
+    .faq-intro h2 { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 600; margin: 15px 0 20px; }
+    .faq-intro p { max-width: 300px; color: var(--muted); }
+    .faq details { border-top: 1px solid var(--line); }
+    .faq details:last-child { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 80px;
+      padding-block: 20px;
+      font-size: .96rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: "+";
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--amber);
+      font-size: 1.2rem;
+      font-weight: 400;
+      transition: transform .18s var(--ease);
+    }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq-answer { padding: 0 34px 24px 0; font-size: .9rem; color: var(--muted); }
+    .faq details[open] .faq-answer { animation: answer-in .2s var(--ease); }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--line); padding: 38px 0 max(28px, env(safe-area-inset-bottom)); }
+    .footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+    .footer-tagline { color: var(--muted); font-size: .8rem; margin-top: 8px; }
+    .release-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--amber); font-size: .85rem; }
+    .footer-bottom { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; color: var(--muted); font-size: .73rem; }
+    .footer-bottom p:first-child { max-width: 630px; }
+
+    /* Progressive enhancement: content is visible without JavaScript. */
+    .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .loop, .mini-progress::after { animation-play-state: paused; }
+    .in-view .loop, .in-view .mini-progress::after { animation-play-state: running; }
+    .page-hidden .loop, .page-hidden .mini-progress::after { animation-play-state: paused !important; }
+
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-13px); } }
+    @keyframes drift { from { transform: translate(-15px, -10px) scale(.95); } to { transform: translate(24px, 30px) scale(1.05); } }
+    @keyframes particle-drift { from { transform: translateY(0); opacity: .15; } to { transform: translateY(-32px); opacity: .55; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes wave { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+    @keyframes download-demo { 0%,10% { transform: scaleX(.06); opacity: .7; } 75%,90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+    @keyframes play-pulse { 0% { transform: scale(.75); opacity: .65; } 100% { transform: scale(1.35); opacity: 0; } }
+    @keyframes gentle-turn { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+    @keyframes headline-in { from { transform: translateY(110%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes answer-in { from { transform: translateY(-5px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    @media (min-width: 700px) {
+      .container { width: min(var(--max), calc(100% - 72px)); }
+      .hero-grid { grid-template-columns: 1.1fr 1fr; gap: 24px; min-height: 730px; }
+      h1 { font-size: clamp(3.7rem, 7.5vw, 7.3rem); }
+      .hero-art { min-height: 520px; }
+      .phone { width: 246px; height: 456px; }
+      .phone-screen { padding: 35px 20px 20px; }
+      .screen-cover svg { height: 154px; }
+      .screen-title { font-size: 17px; }
+      .waveform { height: 48px; }
+      .label-top { right: -8px; }
+      .label-bottom { left: -18px; bottom: 35px; }
+      .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app-card { padding: 32px; }
+      .section-heading { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; }
+      .section-heading > p { max-width: 310px; }
+      .section { padding-block: 100px; }
+      .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .step { display: block; padding: 0 30px 0 0; min-height: 230px; }
+      .step-number { margin-bottom: 28px; }
+      .step h3 { margin-top: 0; }
+      .guide-track { top: 27px; bottom: auto; left: 28px; right: calc(33.333% - 28px); width: auto; height: 2px; }
+      .guide-fill { transform: scaleX(0); transform-origin: left; }
+      .permission-note { margin-top: 32px; }
+      .faq-layout { grid-template-columns: .8fr 1.2fr; gap: 70px; }
+    }
+    @media (min-width: 1000px) {
+      .phone { width: 266px; height: 484px; }
+      .phone-screen { padding-top: 37px; }
+      .screen-cover svg { height: 174px; }
+      .screen-heading { font-size: 10px; }
+      .phone-controls { margin-top: 8px; }
+      .hero-art { min-height: 550px; }
+      .label-top { top: 75px; right: 0; }
+      .label-bottom { left: 5px; bottom: 50px; }
+      .floating-label { padding: 16px 20px; }
+      .art-caption { bottom: 5px; }
+    }
+    @media (max-width: 699px) {
+      .nav-links { gap: 10px; }
+      .nav-links > a { display: none; }
+      .hero-grid { padding-top: 50px; gap: 36px; }
+      .hero-copy { max-width: 520px; }
+      .hero-art { margin-inline: 4px; }
+      .hero-description { font-size: .96rem; }
+      .hero-actions .button { font-size: .82rem; padding-inline: 18px; }
+      .section { padding-block: 64px; }
+      .section-heading { margin-bottom: 26px; }
+      .section-heading p { font-size: .92rem; }
+    }
+
+    html.motion-off { scroll-behavior: auto; }
+    .motion-off *, .motion-off *::before, .motion-off *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .motion-off .reveal { opacity: 1 !important; transform: none !important; }
+    .motion-off .app-card { transform: none !important; }
+    .motion-off .guide-fill { transform: scaleY(1) !important; }
+    @media (min-width: 700px) {
+      .motion-off .guide-fill { transform: scaleX(1) !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .reveal { opacity: 1; transform: none; }
+      .app-card { transform: none !important; }
+      .guide-fill { transform: scaleY(1) !important; }
+    }
+    @media (prefers-reduced-motion: reduce) and (min-width: 700px) {
+      .guide-fill { transform: scaleX(1) !important; }
+    }
   </style>
 </head>
+
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Android APK Downloads</h1>
-      <p>Lightweight native WebView apps for friends &amp; family. Tap below to download and install.</p>
-    </header>
+  <a class="skip" href="#main">Skip to content</a>
 
-    <div class="grid">
-      <div class="card">
-        <div>
-          <span class="badge badge-yt">v1.0 • Android 7.0+</span>
-          <h2>YouTube</h2>
-          <ul>
-            <li>Background &amp; screen-off playback</li>
-            <li>Built-in ad &amp; promo blocker</li>
-            <li>Fullscreen landscape &amp; swipe-to-minimize</li>
-            <li>Home scroll position &amp; back navigation</li>
-          </ul>
-        </div>
-        <a class="btn btn-yt" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/YouTube.apk">
-          Download YouTube.apk
-        </a>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#main" aria-label="Auralis home">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M8 31 20 7l12 24M13 22h14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Auralis
+      </a>
+      <div class="nav-links">
+        <a href="#apps">The apps</a>
+        <a href="#install">Installation</a>
+        <button class="motion-button" id="motion-toggle" type="button" aria-pressed="false" hidden>
+          <span class="motion-icon" aria-hidden="true"></span>
+          <span id="motion-label">Pause motion</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title" data-scene>
+      <div class="ambient" aria-hidden="true">
+        <div class="ambient-grid"></div>
+        <div class="ambient-orb loop"></div>
+        <div id="particles"></div>
       </div>
 
-      <div class="card">
-        <div>
-          <span class="badge badge-sp">v1.0 • Android 7.0+</span>
-          <h2>Spotify</h2>
-          <ul>
-            <li>Background &amp; screen-off playback</li>
-            <li>Lock-screen Prev / Play-Pause / Next</li>
-            <li>Auto-pause on calls &amp; unplugging headphones</li>
-            <li>Dark theme &amp; built-in ad blocker</li>
-          </ul>
+      <div class="hero-grid container">
+        <div class="hero-copy">
+          <p class="eyebrow">A personal Android project</p>
+          <h1 id="hero-title">
+            <span class="headline-line"><span class="headline-piece">A little</span></span>
+            <span class="headline-line"><span class="headline-piece">more <em class="headline-accent">play.</em></span></span>
+          </h1>
+          <p class="hero-description">
+            Your favourite corners of the web, in lightweight native WebView apps.
+            Made for friends, family and everyday listening.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="#apps">
+              Explore the apps
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v16m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a class="button button-secondary" href="#install">How to install</a>
+          </div>
+          <div class="hero-meta">
+            <span>v1.0 • Android 7.0+</span>
+            <span>Two WebView apps</span>
+          </div>
         </div>
-        <a class="btn btn-sp" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/Spotify.apk">
-          Download Spotify.apk
+
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit"><div class="orbit-dot loop"></div></div>
+          <div class="orbit orbit-two"></div>
+
+          <div class="phone-float loop">
+            <div class="phone">
+              <div class="phone-screen">
+                <div class="phone-camera"></div>
+                <div class="screen-heading"><span>AURALIS / STUDIES</span><span>01 — 02</span></div>
+                <div class="screen-cover">
+                  <svg viewBox="0 0 160 144" fill="none">
+                    <circle cx="80" cy="72" r="58" stroke="#526574" stroke-width=".8"/>
+                    <circle cx="80" cy="72" r="42" stroke="#526574" stroke-width=".8"/>
+                    <g class="cover-disc loop">
+                      <ellipse cx="80" cy="72" rx="28" ry="59" stroke="#f8bc82" stroke-width="1.2" transform="rotate(35 80 72)"/>
+                      <ellipse cx="80" cy="72" rx="28" ry="59" stroke="#b2deee" stroke-width="1.2" transform="rotate(-35 80 72)"/>
+                      <circle cx="80" cy="14" r="5" fill="#f8bc82"/>
+                    </g>
+                    <circle cx="80" cy="72" r="13" fill="#f8bc82"/>
+                    <circle cx="80" cy="72" r="5" fill="#1c2a37"/>
+                  </svg>
+                </div>
+                <p class="screen-title">Find your frequency.</p>
+                <p class="screen-subtitle">A visual study in sound &amp; motion</p>
+                <div class="waveform">
+                  <i class="loop" style="--h:13px;--delay:-.1s"></i>
+                  <i class="loop" style="--h:22px;--delay:-.6s"></i>
+                  <i class="loop" style="--h:33px;--delay:-.3s"></i>
+                  <i class="loop" style="--h:20px;--delay:-.8s"></i>
+                  <i class="loop" style="--h:29px;--delay:-.4s"></i>
+                  <i class="loop" style="--h:17px;--delay:-.9s"></i>
+                  <i class="loop" style="--h:12px;--delay:-.2s"></i>
+                </div>
+                <div class="phone-controls">
+                  <span class="control-dot"></span>
+                  <span class="control-play">
+                    <svg viewBox="0 0 12 12" fill="currentColor"><path d="m4 2 6 4-6 4z"/></svg>
+                  </span>
+                  <span class="control-dot"></span>
+                </div>
+                <div class="phone-home"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="floating-label label-top loop">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div><span class="label-title">Keep the moment.</span><span class="label-caption">Background playback</span></div>
+          </div>
+
+          <div class="floating-label label-bottom loop">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 3v12m-4-4 4 4 4-4M5 17v4h14v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+              <span class="label-title">Made for Android.</span>
+              <span class="label-caption">APK download illustration</span>
+              <div class="mini-progress"></div>
+            </div>
+          </div>
+          <p class="art-caption">Original artwork · illustrative interface</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="apps" aria-labelledby="apps-title">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">01 / The collection</p>
+          <h2 id="apps-title">Two ways to tune in.</h2>
+        </div>
+        <p>Choose your app. Each opens its respective website inside an Android WebView.</p>
+      </div>
+
+      <div class="app-grid">
+        <div class="app-shell reveal">
+          <article class="app-card" aria-labelledby="video-title" data-tilt data-scene>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="card-index">01 / WATCH</span>
+                <span class="version">v1.0 • Android 7.0+</span>
+              </div>
+              <div class="app-art" aria-hidden="true">
+                <svg class="play-art" viewBox="0 0 140 140" fill="none">
+                  <circle class="play-ring loop" cx="70" cy="70" r="47" stroke="#f8bc82" stroke-width=".8"/>
+                  <circle class="play-ring play-ring-two loop" cx="70" cy="70" r="47" stroke="#f8bc82" stroke-width=".8"/>
+                  <g class="play-core loop">
+                    <rect x="35" y="35" width="70" height="70" rx="23" fill="#2d3032" stroke="#f8bc82" stroke-opacity=".55" transform="rotate(-12 70 70)"/>
+                    <path d="m62 53 25 17-25 17V53Z" fill="#f8bc82"/>
+                  </g>
+                  <circle cx="112" cy="36" r="3" fill="#f8bc82"/>
+                  <path d="M23 101h10m-5-5v10" stroke="#f8bc82" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3 id="video-title">Video app</h3>
+              <p class="website">Opens <a href="https://www.youtube.com/">youtube.com</a></p>
+              <ul class="features">
+                <li>Background &amp; screen-off playback</li>
+                <li>Fullscreen landscape &amp; swipe-to-minimize</li>
+                <li>Home scroll position &amp; back navigation</li>
+              </ul>
+              <div class="card-download">
+                <a class="button download-button" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/YouTube.apk">
+                  Download Video app
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <p class="file-note">YouTube.apk · hosted on GitHub Releases</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="app-shell reveal">
+          <article class="app-card music-card" aria-labelledby="music-title" data-tilt data-scene>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="card-index">02 / LISTEN</span>
+                <span class="version">v1.0 • Android 7.0+</span>
+              </div>
+              <div class="app-art" aria-hidden="true">
+                <div class="waveform large-wave">
+                  <i class="loop" style="--h:24px;--delay:-.3s"></i>
+                  <i class="loop" style="--h:44px;--delay:-.8s"></i>
+                  <i class="loop" style="--h:67px;--delay:-.1s"></i>
+                  <i class="loop" style="--h:89px;--delay:-.6s"></i>
+                  <i class="loop" style="--h:55px;--delay:-.4s"></i>
+                  <i class="loop" style="--h:76px;--delay:-.9s"></i>
+                  <i class="loop" style="--h:43px;--delay:-.2s"></i>
+                  <i class="loop" style="--h:26px;--delay:-.7s"></i>
+                </div>
+              </div>
+              <h3 id="music-title">Music app</h3>
+              <p class="website">Opens <a href="https://open.spotify.com/">open.spotify.com</a></p>
+              <ul class="features">
+                <li>Background &amp; screen-off playback</li>
+                <li>Lock-screen Prev / Play-Pause / Next</li>
+                <li>Auto-pause on calls &amp; unplugging headphones</li>
+                <li>Dark theme</li>
+              </ul>
+              <div class="card-download">
+                <a class="button download-button" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/Spotify.apk">
+                  Download Music app
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <p class="file-note">Spotify.apk · hosted on GitHub Releases</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <aside class="project-note reveal" aria-label="Affiliation notice">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 11v6m0-10v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <p>Auralis is a personal, unofficial project. Not affiliated with or endorsed by Google, YouTube or Spotify.</p>
+      </aside>
+    </section>
+
+    <section class="section install-section" id="install" aria-labelledby="install-title">
+      <div class="container">
+        <div class="section-heading reveal">
+          <div>
+            <p class="eyebrow">02 / Getting started</p>
+            <h2 id="install-title">Three steps. Then play.</h2>
+          </div>
+          <p>Install directly on your Android device. Both apps require Android 7.0 or later.</p>
+        </div>
+
+        <div class="install-guide" id="install-guide">
+          <div class="guide-track" aria-hidden="true"><div class="guide-fill" id="guide-fill"></div></div>
+          <ol class="steps">
+            <li class="step reveal">
+              <span class="step-number" aria-hidden="true">01</span>
+              <div>
+                <h3>Choose &amp; download</h3>
+                <p>Tap a download button above to save the app’s <strong>.apk</strong> file to your phone.</p>
+              </div>
+            </li>
+            <li class="step reveal">
+              <span class="step-number" aria-hidden="true">02</span>
+              <div>
+                <h3>Open the file</h3>
+                <p>Open the downloaded APK from your browser’s downloads or your <strong>Files</strong> app.</p>
+              </div>
+            </li>
+            <li class="step reveal">
+              <span class="step-number" aria-hidden="true">03</span>
+              <div>
+                <h3>Allow &amp; install</h3>
+                <p>If prompted, open <strong>Settings</strong>, enable <strong>Allow from this source</strong>, return and tap <strong>Install</strong>.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <p class="permission-note reveal">
+          <strong>Why Android asks:</strong> this APK is installed from outside the Play Store,
+          so Android asks you to allow installation from the browser or file manager you use.
+          Only proceed if you trust the source. You can turn this permission off again after installation.
+          The wording can vary by device.
+        </p>
+      </div>
+    </section>
+
+    <section class="section container" id="faq" aria-labelledby="faq-title">
+      <div class="faq-layout">
+        <div class="faq-intro reveal">
+          <p class="eyebrow">03 / Good to know</p>
+          <h2 id="faq-title">A few things,<br>before you go.</h2>
+          <p>A small project, with the details out in the open.</p>
+        </div>
+        <div class="faq reveal">
+          <details>
+            <summary>What do these apps actually open?</summary>
+            <div class="faq-answer">
+              <p>The Video app opens youtube.com. The Music app opens open.spotify.com.
+                They are lightweight native Android WebView apps, so the underlying content
+                comes from those websites. Website features and sign-in requirements are
+                controlled by the respective services.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Are these official apps?</summary>
+            <div class="faq-answer">
+              <p>No. These are personal, unofficial apps made for friends and family.
+                Auralis is not affiliated with or endorsed by Google, YouTube or Spotify.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Why do I need “Allow from this source”?</summary>
+            <div class="faq-answer">
+              <p>You are installing an APK from outside the Play Store. Android requires
+                permission for the browser or file manager opening the installer.
+                Grant it only if you trust the source. This permission does not certify
+                the APK’s safety, and you can disable it after installation.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Which version is available?</summary>
+            <div class="faq-answer">
+              <p>Both apps are v1.0 • Android 7.0+. The release page linked below contains
+                the download files for this release.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a class="brand" href="#main">
+            <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M8 31 20 7l12 24M13 22h14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Auralis
+          </a>
+          <p class="footer-tagline">A little project. A little more play.</p>
+        </div>
+        <a class="release-link" href="https://github.com/Pruthviraj141/website-to-apk/releases/tag/v1.0">
+          View Release v1.0 <span aria-hidden="true">↗</span>
         </a>
       </div>
+      <div class="footer-bottom">
+        <p>Personal, unofficial project. Not affiliated with or endorsed by Google, YouTube or Spotify.</p>
+        <p>Hosted free on GitHub Pages</p>
+      </div>
     </div>
+  </footer>
 
-    <div class="steps">
-      <h3>How to Install on Android</h3>
-      <ol>
-        <li>Tap one of the download buttons above to download the <code>.apk</code> file.</li>
-        <li>Open the downloaded file from your browser or <strong>Files</strong> app.</li>
-        <li>If prompted, tap <strong>Settings</strong> &rarr; enable <strong>Allow from this source</strong>, then tap <strong>Install</strong>.</li>
-      </ol>
-    </div>
+  <script>
+    (() => {
+      "use strict";
 
-    <footer>
-      Hosted free on GitHub Pages &bull;
-      <a href="https://github.com/Pruthviraj141/website-to-apk/releases/tag/v1.0">View Release v1.0</a>
-    </footer>
-  </div>
+      const root = document.documentElement;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const desktop = window.matchMedia("(min-width: 700px)");
+      const motionButton = document.getElementById("motion-toggle");
+      const motionLabel = document.getElementById("motion-label");
+      const guide = document.getElementById("install-guide");
+      const guideFill = document.getElementById("guide-fill");
+      const steps = [...document.querySelectorAll(".step")];
+      const tiltCards = [...document.querySelectorAll("[data-tilt]")];
+
+      let userPaused = false;
+      let guideVisible = false;
+      let scrollFrame = 0;
+
+      const motionEnabled = () => !reducedMotion.matches && !userPaused;
+
+      function resetTilt(card) {
+        card.style.removeProperty("--rx");
+        card.style.removeProperty("--ry");
+      }
+
+      function updateGuide() {
+        scrollFrame = 0;
+
+        if (!guideVisible && motionEnabled()) return;
+
+        const rect = guide.getBoundingClientRect();
+        const progress = motionEnabled()
+          ? Math.min(1, Math.max(0,
+              (window.innerHeight * .82 - rect.top) /
+              Math.max(1, rect.height * .78)))
+          : 1;
+
+        guideFill.style.transform = desktop.matches
+          ? `scaleX(${progress})`
+          : `scaleY(${progress})`;
+
+        steps.forEach((step, index) => {
+          step.classList.toggle("is-reached", progress >= index / (steps.length - 1));
+        });
+      }
+
+      function scheduleGuide() {
+        if (!scrollFrame) scrollFrame = requestAnimationFrame(updateGuide);
+      }
+
+      function syncMotion() {
+        const enabled = motionEnabled();
+        root.classList.toggle("motion-off", !enabled);
+        motionButton.setAttribute("aria-pressed", String(!enabled));
+        motionButton.disabled = reducedMotion.matches;
+        motionLabel.textContent = reducedMotion.matches
+          ? "Reduced motion"
+          : userPaused ? "Resume motion" : "Pause motion";
+        motionButton.title = reducedMotion.matches
+          ? "Motion is disabled by your device preference."
+          : "Pause or resume decorative animation.";
+
+        if (!enabled) {
+          tiltCards.forEach(resetTilt);
+          document.querySelectorAll(".ripple").forEach(ripple => ripple.remove());
+        }
+
+        scheduleGuide();
+      }
+
+      // A small number of CSS-animated points; no continuous JavaScript render loop.
+      const particleHost = document.getElementById("particles");
+      const particleCount = navigator.hardwareConcurrency &&
+        navigator.hardwareConcurrency <= 4 ? 8 : 14;
+
+      for (let index = 0; index < particleCount; index++) {
+        const particle = document.createElement("span");
+        particle.className = "particle loop";
+        particle.style.left = `${(index * 37 + 11) % 100}%`;
+        particle.style.top = `${(index * 23 + 19) % 95}%`;
+        particle.style.animationDelay = `${-index * .71}s`;
+        particleHost.appendChild(particle);
+      }
+
+      // Reveal once, while independently pausing looping artwork off screen.
+      if ("IntersectionObserver" in window) {
+        const revealObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          });
+        }, { threshold: .08 });
+
+        const sceneObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            entry.target.classList.toggle("in-view", entry.isIntersecting);
+          });
+        }, { threshold: 0 });
+
+        const guideObserver = new IntersectionObserver(entries => {
+          guideVisible = entries[0].isIntersecting;
+          if (guideVisible) scheduleGuide();
+        });
+
+        document.querySelectorAll(".reveal").forEach(element => revealObserver.observe(element));
+        document.querySelectorAll("[data-scene]").forEach(element => sceneObserver.observe(element));
+        guideObserver.observe(guide);
+        root.classList.add("js");
+      } else {
+        // Keep all content visible and decorative motion static in older browsers.
+        userPaused = true;
+        guideVisible = true;
+      }
+
+      motionButton.hidden = false;
+      motionButton.addEventListener("click", () => {
+        userPaused = !userPaused;
+        syncMotion();
+      });
+
+      if (reducedMotion.addEventListener) {
+        reducedMotion.addEventListener("change", syncMotion);
+        desktop.addEventListener("change", scheduleGuide);
+        finePointer.addEventListener("change", () => tiltCards.forEach(resetTilt));
+      } else {
+        reducedMotion.addListener(syncMotion);
+        desktop.addListener(scheduleGuide);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        root.classList.toggle("page-hidden", document.hidden);
+        if (!document.hidden) scheduleGuide();
+      });
+      root.classList.toggle("page-hidden", document.hidden);
+
+      window.addEventListener("scroll", () => {
+        if (guideVisible && motionEnabled()) scheduleGuide();
+      }, { passive: true });
+
+      window.addEventListener("resize", scheduleGuide, { passive: true });
+
+      // Tilt only on devices that have a precise pointing device.
+      tiltCards.forEach(card => {
+        let frame = 0;
+        let pointerX = 0;
+        let pointerY = 0;
+
+        card.addEventListener("pointermove", event => {
+          if (!motionEnabled() || !finePointer.matches || event.pointerType === "touch") return;
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          if (frame) return;
+
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            if (!motionEnabled() || !finePointer.matches) return;
+            const rect = card.getBoundingClientRect();
+            const x = Math.max(-.5, Math.min(.5, (pointerX - rect.left) / rect.width - .5));
+            const y = Math.max(-.5, Math.min(.5, (pointerY - rect.top) / rect.height - .5));
+            card.style.setProperty("--rx", `${-y * 5}deg`);
+            card.style.setProperty("--ry", `${x * 5}deg`);
+          });
+        }, { passive: true });
+
+        const clear = () => {
+          if (frame) cancelAnimationFrame(frame);
+          frame = 0;
+          resetTilt(card);
+        };
+
+        card.addEventListener("pointerleave", clear);
+        card.addEventListener("pointercancel", clear);
+        card.addEventListener("focusin", clear);
+      });
+
+      // Local ripple animation; links retain their normal browser behavior.
+      document.querySelectorAll(".button").forEach(button => {
+        button.addEventListener("click", event => {
+          if (!motionEnabled() || !Element.prototype.animate) return;
+
+          const rect = button.getBoundingClientRect();
+          const ripple = document.createElement("span");
+          ripple.className = "ripple";
+          ripple.setAttribute("aria-hidden", "true");
+          ripple.style.left = `${event.detail === 0 ? rect.width / 2 : event.clientX - rect.left}px`;
+          ripple.style.top = `${event.detail === 0 ? rect.height / 2 : event.clientY - rect.top}px`;
+          button.appendChild(ripple);
+
+          const animation = ripple.animate(
+            [
+              { transform: "scale(0)", opacity: .2 },
+              { transform: `scale(${Math.hypot(rect.width, rect.height) / 12})`, opacity: 0 }
+            ],
+            { duration: 550, easing: "ease-out" }
+          );
+          animation.onfinish = () => ripple.remove();
+          animation.oncancel = () => ripple.remove();
+        });
+      });
+
+      syncMotion();
+    })();
+  </script>
 </body>
 </html>
