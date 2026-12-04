@@ -2,6 +2,7 @@ package com.website.apk;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.PictureInPictureParams;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -9,16 +10,20 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Rational;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -57,13 +62,39 @@ public class MainActivity extends Activity {
     private GeolocationPermissions.Callback pendingGeoCallback;
     private PermissionRequest pendingMediaRequest;
     private boolean hasMainFrameError = false;
+    private volatile boolean isVideoPlaying = false;
+    private volatile boolean isWatchingVideo = false;
 
     private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(intent.getAction()) && webView != null) {
+            if (webView == null || intent == null || intent.getAction() == null) {
+                return;
+            }
+            String action = intent.getAction();
+            if (BackgroundPlaybackService.ACTION_PREVIOUS.equals(action)) {
+                webView.evaluateJavascript(
+                        "(function(){var b=document.querySelector('.ytp-prev-button,button[aria-label*=\"Previous\"]');if(b){b.click();}else{history.back();}})();",
+                        null
+                );
+            } else if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(action)) {
                 webView.evaluateJavascript(
                         "(function(){var v=document.querySelector('video');if(v){if(v.paused){v.play();}else{v.pause();}}})();",
+                        null
+                );
+            } else if (BackgroundPlaybackService.ACTION_PLAY.equals(action)) {
+                webView.evaluateJavascript(
+                        "(function(){var v=document.querySelector('video');if(v&&v.paused)v.play();})();",
+                        null
+                );
+            } else if (BackgroundPlaybackService.ACTION_PAUSE.equals(action)) {
+                webView.evaluateJavascript(
+                        "(function(){var v=document.querySelector('video');if(v&&!v.paused)v.pause();})();",
+                        null
+                );
+            } else if (BackgroundPlaybackService.ACTION_NEXT.equals(action)) {
+                webView.evaluateJavascript(
+                        "(function(){var b=document.querySelector('.ytp-next-button,button[aria-label*=\"Next\"]');if(b)b.click();})();",
                         null
                 );
             }
@@ -74,11 +105,16 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        getWindow().setStatusBarColor(Color.parseColor("#0F0F0F"));
+        getWindow().setNavigationBarColor(Color.parseColor("#0F0F0F"));
+
         rootLayout = new FrameLayout(this);
         rootLayout.setFitsSystemWindows(true);
-        rootLayout.setBackgroundColor(Color.BLACK);
+        rootLayout.setBackgroundColor(Color.parseColor("#0F0F0F"));
 
         webView = new BackgroundWebView(this);
+        webView.setBackgroundColor(Color.parseColor("#0F0F0F"));
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -92,6 +128,7 @@ public class MainActivity extends Activity {
         );
         progressParams.gravity = Gravity.TOP;
         progressBar.setLayoutParams(progressParams);
+        progressBar.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#FF0033")));
         progressBar.setMax(100);
         progressBar.setVisibility(View.GONE);
         rootLayout.addView(progressBar);
@@ -133,7 +170,12 @@ public class MainActivity extends Activity {
     }
 
     private void registerPlaybackReceiver() {
-        IntentFilter filter = new IntentFilter(BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK);
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(BackgroundPlaybackService.ACTION_PREVIOUS);
+        filter.addAction(BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK);
+        filter.addAction(BackgroundPlaybackService.ACTION_PLAY);
+        filter.addAction(BackgroundPlaybackService.ACTION_PAUSE);
+        filter.addAction(BackgroundPlaybackService.ACTION_NEXT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(playbackReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
@@ -145,7 +187,7 @@ public class MainActivity extends Activity {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
-        layout.setBackgroundColor(Color.WHITE);
+        layout.setBackgroundColor(Color.parseColor("#0F0F0F"));
         int pad = dpToPx(24);
         layout.setPadding(pad, pad, pad, pad);
         layout.setLayoutParams(new FrameLayout.LayoutParams(
@@ -156,14 +198,14 @@ public class MainActivity extends Activity {
         TextView title = new TextView(this);
         title.setText("No Internet Connection");
         title.setTextSize(20f);
-        title.setTextColor(Color.parseColor("#111827"));
+        title.setTextColor(Color.WHITE);
         title.setGravity(Gravity.CENTER);
         layout.addView(title);
 
         TextView subtitle = new TextView(this);
         subtitle.setText("Unable to load the page. Check your connection and try again.");
         subtitle.setTextSize(14f);
-        subtitle.setTextColor(Color.parseColor("#6B7280"));
+        subtitle.setTextColor(Color.parseColor("#AAAAAA"));
         subtitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -176,6 +218,8 @@ public class MainActivity extends Activity {
 
         Button retryBtn = new Button(this);
         retryBtn.setText("Retry");
+        retryBtn.setBackgroundColor(Color.parseColor("#FF0033"));
+        retryBtn.setTextColor(Color.WHITE);
         retryBtn.setOnClickListener(v -> {
             hasMainFrameError = false;
             errorLayout.setVisibility(View.GONE);
@@ -196,6 +240,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setGeolocationEnabled(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
@@ -210,6 +255,23 @@ public class MainActivity extends Activity {
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public void updatePlaybackState(String title, String artist, boolean isPlaying, boolean watching) {
+                isVideoPlaying = isPlaying;
+                isWatchingVideo = watching;
+                if (!BuildConfig.BACKGROUND_PLAYBACK) {
+                    return;
+                }
+                Intent intent = new Intent(MainActivity.this, BackgroundPlaybackService.class);
+                intent.setAction(BackgroundPlaybackService.ACTION_UPDATE_METADATA);
+                intent.putExtra(BackgroundPlaybackService.EXTRA_TITLE, title);
+                intent.putExtra(BackgroundPlaybackService.EXTRA_ARTIST, artist);
+                intent.putExtra(BackgroundPlaybackService.EXTRA_IS_PLAYING, isPlaying);
+                startService(intent);
+            }
+        }, "AndroidMediaBridge");
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -279,7 +341,7 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
-                if (newProgress < 100) {
+                if (newProgress < 100 && !isInPictureInPictureModeSafe()) {
                     progressBar.setVisibility(View.VISIBLE);
                     progressBar.setProgress(newProgress);
                 } else {
@@ -379,6 +441,43 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+    }
+
+    private boolean isInPictureInPictureModeSafe() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInPictureInPictureMode();
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && (isVideoPlaying || isWatchingVideo)
+                && getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            PictureInPictureParams params = new PictureInPictureParams.Builder()
+                    .setAspectRatio(new Rational(16, 9))
+                    .build();
+            enterPictureInPictureMode(params);
+        }
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        if (webView == null) {
+            return;
+        }
+        if (isInPictureInPictureMode) {
+            progressBar.setVisibility(View.GONE);
+            webView.evaluateJavascript(
+                    "(function(){var s=document.getElementById('__pipStyle');if(!s){s=document.createElement('style');s.id='__pipStyle';s.textContent='#player-container-id,.player-container{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:99999!important;background:#000!important;}video{width:100%!important;height:100%!important;object-fit:contain!important;}';document.head.appendChild(s);}})();",
+                    null
+            );
+        } else {
+            webView.evaluateJavascript(
+                    "(function(){var s=document.getElementById('__pipStyle');if(s)s.remove();})();",
+                    null
+            );
+        }
     }
 
     private void openExternalUri(Uri uri) {
