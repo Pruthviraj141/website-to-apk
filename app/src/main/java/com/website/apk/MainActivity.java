@@ -48,7 +48,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.card.MaterialCardView;
 
@@ -69,7 +68,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private FrameLayout rootLayout;
-    private SwipeRefreshLayout swipeRefreshLayout;
     private BackgroundWebView feedWebView;
     private MaterialCardView playerContainer;
     private FrameLayout videoSlot;
@@ -93,7 +91,6 @@ public class MainActivity extends AppCompatActivity {
     private PlayerState playerState = PlayerState.CLOSED;
     private volatile boolean isVideoPlaying = false;
     private volatile boolean userRequestedPause = false;
-    private volatile boolean isOnShorts = false;
     private volatile boolean isFullscreenMode = false;
 
     private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
@@ -163,26 +160,13 @@ public class MainActivity extends AppCompatActivity {
             return WindowInsetsCompat.CONSUMED;
         });
 
-        swipeRefreshLayout = new SwipeRefreshLayout(this);
-        swipeRefreshLayout.setColorSchemeColors(Color.parseColor("#FF0033"));
-        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(Color.parseColor("#212121"));
-        swipeRefreshLayout.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-
         feedWebView = new BackgroundWebView(this);
         feedWebView.setBackgroundColor(Color.parseColor("#0F0F0F"));
-        feedWebView.setLayoutParams(new ViewGroup.LayoutParams(
+        feedWebView.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
-        swipeRefreshLayout.addView(feedWebView);
-        swipeRefreshLayout.setOnRefreshListener(() -> feedWebView.reload());
-        swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
-                isOnShorts || playerState == PlayerState.EXPANDED || feedWebView.getScrollY() > 0
-        );
-        rootLayout.addView(swipeRefreshLayout);
+        rootLayout.addView(feedWebView);
 
         setupPlayerOverlay();
 
@@ -475,7 +459,6 @@ public class MainActivity extends AppCompatActivity {
     private void expandPlayer() {
         runOnUiThread(() -> {
             playerState = PlayerState.EXPANDED;
-            swipeRefreshLayout.setEnabled(false);
             playerContainer.setVisibility(View.VISIBLE);
             playerContainer.setTranslationX(0f);
             playerContainer.setTranslationY(0f);
@@ -527,7 +510,6 @@ public class MainActivity extends AppCompatActivity {
             );
 
             playerState = PlayerState.MINIMIZED;
-            swipeRefreshLayout.setEnabled(!isOnShorts);
             playerContainer.setVisibility(View.VISIBLE);
             playerContainer.setTranslationX(0f);
             playerContainer.setTranslationY(0f);
@@ -577,7 +559,6 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             applyLandscapeVideoFullscreen(false);
             playerState = PlayerState.CLOSED;
-            swipeRefreshLayout.setEnabled(!isOnShorts);
             isVideoPlaying = false;
             userRequestedPause = true;
             playerWebView.evaluateJavascript(
@@ -676,7 +657,7 @@ public class MainActivity extends AppCompatActivity {
         retryBtn.setOnClickListener(v -> {
             hasMainFrameError = false;
             errorLayout.setVisibility(View.GONE);
-            swipeRefreshLayout.setVisibility(View.VISIBLE);
+            feedWebView.setVisibility(View.VISIBLE);
             if (feedWebView.getUrl() != null) {
                 feedWebView.reload();
             } else {
@@ -747,8 +728,6 @@ public class MainActivity extends AppCompatActivity {
 
             @JavascriptInterface
             public void onPathChanged(boolean shorts) {
-                isOnShorts = shorts;
-                runOnUiThread(() -> swipeRefreshLayout.setEnabled(!shorts && playerState != PlayerState.EXPANDED));
             }
         }, "AndroidNavBridge");
 
@@ -804,7 +783,6 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                swipeRefreshLayout.setRefreshing(false);
                 CookieManager.getInstance().flush();
                 if (BuildConfig.BACKGROUND_PLAYBACK) {
                     AdBlocker.injectBackgroundPlayback(view);
@@ -815,7 +793,7 @@ public class MainActivity extends AppCompatActivity {
                 AdBlocker.injectFeedUx(view);
                 if (!hasMainFrameError) {
                     errorLayout.setVisibility(View.GONE);
-                    swipeRefreshLayout.setVisibility(View.VISIBLE);
+                    feedWebView.setVisibility(View.VISIBLE);
                 }
             }
 
@@ -823,9 +801,8 @@ public class MainActivity extends AppCompatActivity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 super.onReceivedError(view, request, error);
                 if (request.isForMainFrame()) {
-                    swipeRefreshLayout.setRefreshing(false);
                     hasMainFrameError = true;
-                    swipeRefreshLayout.setVisibility(View.GONE);
+                    feedWebView.setVisibility(View.GONE);
                     errorLayout.setVisibility(View.VISIBLE);
                 }
             }
@@ -958,7 +935,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 customView = view;
                 customViewCallback = callback;
-                swipeRefreshLayout.setVisibility(View.GONE);
+                feedWebView.setVisibility(View.GONE);
                 playerContainer.setVisibility(View.GONE);
                 rootLayout.addView(customView, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -975,7 +952,7 @@ public class MainActivity extends AppCompatActivity {
                 }
                 rootLayout.removeView(customView);
                 customView = null;
-                swipeRefreshLayout.setVisibility(View.VISIBLE);
+                feedWebView.setVisibility(View.VISIBLE);
                 if (playerState != PlayerState.CLOSED) {
                     playerContainer.setVisibility(View.VISIBLE);
                 }

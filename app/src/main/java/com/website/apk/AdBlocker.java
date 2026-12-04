@@ -177,7 +177,7 @@ public final class AdBlocker {
             "if(window.__ytFeedInterceptActive)return;" +
             "window.__ytFeedInterceptActive=true;" +
             "var fs=document.createElement('style');" +
-            "fs.textContent='html,body{max-width:100vw;overflow-x:hidden;overscroll-behavior-y:contain;}::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer video,reel-video-renderer video{opacity:1!important;visibility:visible!important;}';" +
+            "fs.textContent='::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer video,reel-video-renderer video{opacity:1!important;visibility:visible!important;}';" +
             "(document.head||document.documentElement).appendChild(fs);" +
             "function notifyPath(){if(window.AndroidNavBridge&&window.AndroidNavBridge.onPathChanged){window.AndroidNavBridge.onPathChanged(location.pathname.indexOf('/shorts')===0);}}" +
             "notifyPath();" +
@@ -231,7 +231,7 @@ public final class AdBlocker {
             "if(window.__ytPlayerUxActive)return;" +
             "window.__ytPlayerUxActive=true;" +
             "var uxStyle=document.createElement('style');" +
-            "uxStyle.textContent='html,body{max-width:100vw;overflow-x:hidden;overscroll-behavior-y:contain;}::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-mobile-topbar-renderer{display:none!important;}';" +
+            "uxStyle.textContent='::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-mobile-topbar-renderer{display:none!important;}';" +
             "(document.head||document.documentElement).appendChild(uxStyle);" +
             "var pinchStart=0;" +
             "document.addEventListener('touchstart',function(e){" +
