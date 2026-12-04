@@ -81,7 +81,6 @@ public final class AdBlocker {
             "/ptracking",
             "/get_midroll_info",
             "/youtubei/v1/player/ad_break",
-            "/youtubei/v1/log_event",
             "vast.xml",
             "vmap.xml",
             "/vast/",
@@ -122,7 +121,7 @@ public final class AdBlocker {
             "if(url.indexOf('/youtubei/v1/player/ad_break')!==-1){" +
             "return Promise.resolve(new Response('{\"adPlacements\":[]}',{status:200,headers:{'Content-Type':'application/json'}}));" +
             "}" +
-            "if(url.indexOf('/api/stats/ads')!==-1||url.indexOf('/ptracking')!==-1||url.indexOf('/youtubei/v1/log_event')!==-1){" +
+            "if(url.indexOf('/api/stats/ads')!==-1||url.indexOf('/ptracking')!==-1){" +
             "return Promise.resolve(new Response('',{status:204}));" +
             "}" +
             "if(url.indexOf('/youtubei/v1/player')!==-1){" +
@@ -177,7 +176,7 @@ public final class AdBlocker {
             "if(window.__ytFeedInterceptActive)return;" +
             "window.__ytFeedInterceptActive=true;" +
             "var fs=document.createElement('style');" +
-            "fs.textContent='body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}';" +
+            "fs.textContent='body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer video,reel-video-renderer video{opacity:1!important;visibility:visible!important;transform:translateZ(0);}';" +
             "(document.head||document.documentElement).appendChild(fs);" +
             "function handleWatchUrl(url){" +
             "if(!url||!window.AndroidNavBridge)return false;" +
@@ -240,6 +239,13 @@ public final class AdBlocker {
             "Object.defineProperty(document,'visibilityState',{get:function(){return 'visible';},configurable:true});" +
             "document.hasFocus=function(){return true;};" +
             "}catch(e){}" +
+            "try{" +
+            "var origPause=HTMLMediaElement.prototype.pause;" +
+            "HTMLMediaElement.prototype.pause=function(){" +
+            "if(window.__lockPlaybackUntil&&Date.now()<window.__lockPlaybackUntil){return;}" +
+            "return origPause.apply(this,arguments);" +
+            "};" +
+            "}catch(e){}" +
             "var origAdd=document.addEventListener.bind(document);" +
             "document.addEventListener=function(type,fn,opts){" +
             "if(type==='visibilitychange'||type==='webkitvisibilitychange')return;" +
@@ -291,15 +297,26 @@ public final class AdBlocker {
                 String q = uri.getQuery();
                 return q != null && (q.contains("oad=") || q.contains("ad_type="));
             }
-            for (String adHost : AD_HOSTS) {
-                if (lowerHost.equals(adHost) || lowerHost.endsWith("." + adHost)) {
+            if (lowerHost.endsWith(".ytimg.com") || lowerHost.endsWith(".ggpht.com") || lowerHost.endsWith(".gstatic.com")) {
+                return false;
+            }
+            String check = lowerHost;
+            while (true) {
+                if (AD_HOSTS.contains(check)) {
                     return true;
                 }
+                int dot = check.indexOf('.');
+                if (dot == -1) {
+                    break;
+                }
+                check = check.substring(dot + 1);
             }
         }
-        String fullUrl = uri.toString().toLowerCase();
+        String path = uri.getPath();
+        String query = uri.getQuery();
+        String target = ((path != null ? path : "") + (query != null ? "?" + query : "")).toLowerCase();
         for (String pattern : AD_URL_PATTERNS) {
-            if (fullUrl.contains(pattern)) {
+            if (target.contains(pattern)) {
                 return true;
             }
         }
