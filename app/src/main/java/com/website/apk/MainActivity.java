@@ -1,6 +1,7 @@
 package com.website.apk;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.ActivityNotFoundException;
@@ -21,7 +22,9 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Rational;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
@@ -61,6 +64,7 @@ public class MainActivity extends Activity {
     private FrameLayout rootLayout;
     private BackgroundWebView feedWebView;
     private FrameLayout playerContainer;
+    private FrameLayout videoSlot;
     private BackgroundWebView playerWebView;
     private LinearLayout miniBarOverlay;
     private TextView miniTitleView;
@@ -80,6 +84,7 @@ public class MainActivity extends Activity {
 
     private PlayerState playerState = PlayerState.CLOSED;
     private volatile boolean isVideoPlaying = false;
+    private volatile boolean userRequestedPause = false;
 
     private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
         @Override
@@ -98,16 +103,15 @@ public class MainActivity extends Activity {
                         null
                 );
             } else if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(action)) {
-                target.evaluateJavascript(
-                        "(function(){var v=document.querySelector('video');if(v){if(v.paused){v.play();}else{v.pause();}}})();",
-                        null
-                );
+                togglePlaybackInWebView(target);
             } else if (BackgroundPlaybackService.ACTION_PLAY.equals(action)) {
+                userRequestedPause = false;
                 target.evaluateJavascript(
                         "(function(){var v=document.querySelector('video');if(v&&v.paused)v.play();})();",
                         null
                 );
             } else if (BackgroundPlaybackService.ACTION_PAUSE.equals(action)) {
+                userRequestedPause = true;
                 target.evaluateJavascript(
                         "(function(){var v=document.querySelector('video');if(v&&!v.paused)v.pause();})();",
                         null
@@ -163,6 +167,7 @@ public class MainActivity extends Activity {
 
         configureFeedWebView();
         configurePlayerWebView();
+        setupPlayerGestures();
         startBackgroundServiceIfEnabled();
         registerPlaybackReceiver();
 
@@ -183,10 +188,18 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
+        videoSlot = new FrameLayout(this);
+        videoSlot.setBackgroundColor(Color.BLACK);
+        videoSlot.setClipChildren(true);
+        playerContainer.addView(videoSlot, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
         playerWebView = new BackgroundWebView(this);
         playerWebView.setBackgroundColor(Color.parseColor("#0F0F0F"));
         playerWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        playerContainer.addView(playerWebView, new FrameLayout.LayoutParams(
+        videoSlot.addView(playerWebView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
@@ -206,7 +219,6 @@ public class MainActivity extends Activity {
                 1f
         );
         textCol.setGravity(Gravity.CENTER_VERTICAL);
-        textCol.setOnClickListener(v -> expandPlayer());
 
         miniTitleView = new TextView(this);
         miniTitleView.setText("Playing video");
@@ -231,10 +243,7 @@ public class MainActivity extends Activity {
         miniPlayPauseBtn.setImageResource(android.R.drawable.ic_media_pause);
         miniPlayPauseBtn.setColorFilter(Color.WHITE);
         miniPlayPauseBtn.setContentDescription("Play or Pause");
-        miniPlayPauseBtn.setOnClickListener(v -> playerWebView.evaluateJavascript(
-                "(function(){var v=document.querySelector('video');if(v){if(v.paused){v.play();}else{v.pause();}}})();",
-                null
-        ));
+        miniPlayPauseBtn.setOnClickListener(v -> togglePlaybackInWebView(playerWebView));
         miniBarOverlay.addView(miniPlayPauseBtn, new LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)));
 
         ImageButton closeBtn = new ImageButton(this);
@@ -253,8 +262,162 @@ public class MainActivity extends Activity {
         playerContainer.addView(miniBarOverlay, miniOverlayParams);
     }
 
+    @SuppressLint("ClickableViewAccessibility")
+    private void setupPlayerGestures() {
+        final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+
+        playerWebView.setOnTouchListener(new View.OnTouchListener() {
+            private float downX, downY;
+            private boolean tracking = false;
+            private boolean dragging = false;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (playerState != PlayerState.EXPANDED || customView != null || isInPictureInPictureModeSafe()) {
+                    return false;
+                }
+                int playerZoneHeight = (getResources().getDisplayMetrics().widthPixels * 9 / 16) + dpToPx(24);
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        if (event.getY() <= playerZoneHeight) {
+                            downX = event.getRawX();
+                            downY = event.getRawY();
+                            tracking = true;
+                            dragging = false;
+                        } else {
+                            tracking = false;
+                            dragging = false;
+                        }
+                        return false;
+
+                    case MotionEvent.ACTION_MOVE:
+                        if (!tracking) {
+                            return false;
+                        }
+                        float dx = event.getRawX() - downX;
+                        float dy = event.getRawY() - downY;
+                        if (!dragging && dy > touchSlop && dy > Math.abs(dx) * 1.15f) {
+                            dragging = true;
+                            MotionEvent cancel = MotionEvent.obtain(event);
+                            cancel.setAction(MotionEvent.ACTION_CANCEL);
+                            v.onTouchEvent(cancel);
+                            cancel.recycle();
+                        }
+                        if (dragging) {
+                            float ty = Math.max(0f, dy * 0.85f);
+                            float scale = Math.max(0.86f, 1f - (ty / 2200f));
+                            playerContainer.setTranslationY(ty);
+                            playerContainer.setScaleX(scale);
+                            playerContainer.setScaleY(scale);
+                            return true;
+                        }
+                        return false;
+
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        if (dragging) {
+                            float dyUp = event.getRawY() - downY;
+                            tracking = false;
+                            dragging = false;
+                            if (dyUp > dpToPx(70)) {
+                                playerContainer.setTranslationY(0f);
+                                playerContainer.setScaleX(1f);
+                                playerContainer.setScaleY(1f);
+                                minimizePlayer();
+                            } else {
+                                playerContainer.animate()
+                                        .translationY(0f)
+                                        .scaleX(1f)
+                                        .scaleY(1f)
+                                        .setDuration(160)
+                                        .start();
+                            }
+                            return true;
+                        }
+                        tracking = false;
+                        return false;
+                }
+                return false;
+            }
+        });
+
+        miniBarOverlay.setOnTouchListener(new View.OnTouchListener() {
+            private float downX, downY;
+            private boolean swiping = false;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (playerState != PlayerState.MINIMIZED) {
+                    return false;
+                }
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getRawX();
+                        downY = event.getRawY();
+                        swiping = false;
+                        return true;
+
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - downX;
+                        float dy = event.getRawY() - downY;
+                        if (!swiping && (Math.abs(dx) > touchSlop || Math.abs(dy) > touchSlop)) {
+                            swiping = true;
+                        }
+                        if (swiping && Math.abs(dx) > Math.abs(dy)) {
+                            playerContainer.setTranslationX(dx);
+                            playerContainer.setAlpha(Math.max(0.25f, 1f - Math.abs(dx) / dpToPx(240)));
+                        }
+                        return true;
+
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        float dxUp = event.getRawX() - downX;
+                        float dyUp = event.getRawY() - downY;
+                        if (!swiping || (Math.abs(dxUp) < touchSlop && Math.abs(dyUp) < touchSlop)) {
+                            expandPlayer();
+                        } else if (dyUp < -dpToPx(35) && Math.abs(dyUp) > Math.abs(dxUp)) {
+                            playerContainer.setTranslationX(0f);
+                            playerContainer.setAlpha(1f);
+                            expandPlayer();
+                        } else if (Math.abs(dxUp) > dpToPx(90)) {
+                            playerContainer.setTranslationX(0f);
+                            playerContainer.setAlpha(1f);
+                            closePlayer();
+                        } else {
+                            playerContainer.animate().translationX(0f).alpha(1f).setDuration(150).start();
+                        }
+                        return true;
+                }
+                return false;
+            }
+        });
+    }
+
+    private void togglePlaybackInWebView(BackgroundWebView target) {
+        if (target == null) {
+            return;
+        }
+        target.evaluateJavascript(
+                "(function(){var v=document.querySelector('video');if(v){if(v.paused){v.play();return 'play';}else{v.pause();return 'pause';}}return '';})();",
+                value -> userRequestedPause = "\"pause\"".equals(value)
+        );
+    }
+
+    private void resumeVideoIfNeeded() {
+        if (userRequestedPause || !isVideoPlaying || playerWebView == null) {
+            return;
+        }
+        Runnable resume = () -> playerWebView.evaluateJavascript(
+                "(function(){var v=document.querySelector('video');if(v&&v.paused&&!v.ended){v.play().catch(function(){});}})();",
+                null
+        );
+        playerWebView.postDelayed(resume, 120);
+        playerWebView.postDelayed(resume, 350);
+    }
+
     private void openVideoInPlayer(String url) {
         runOnUiThread(() -> {
+            userRequestedPause = false;
             expandPlayer();
             playerWebView.loadUrl(url);
         });
@@ -264,21 +427,33 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             playerState = PlayerState.EXPANDED;
             playerContainer.setVisibility(View.VISIBLE);
+            playerContainer.setTranslationX(0f);
+            playerContainer.setTranslationY(0f);
+            playerContainer.setScaleX(1f);
+            playerContainer.setScaleY(1f);
+            playerContainer.setAlpha(1f);
             playerContainer.setBackground(null);
             playerContainer.setBackgroundColor(Color.parseColor("#0F0F0F"));
             playerContainer.setClipToOutline(false);
 
-            FrameLayout.LayoutParams containerParams = new FrameLayout.LayoutParams(
+            playerContainer.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
-            );
-            playerContainer.setLayoutParams(containerParams);
+            ));
 
-            FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
+            videoSlot.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
-            );
-            playerWebView.setLayoutParams(webParams);
+            ));
+
+            playerWebView.setPivotX(0f);
+            playerWebView.setPivotY(0f);
+            playerWebView.setScaleX(1f);
+            playerWebView.setScaleY(1f);
+            playerWebView.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+            ));
 
             miniBarOverlay.setVisibility(View.GONE);
             playerWebView.evaluateJavascript(
@@ -294,8 +469,14 @@ public class MainActivity extends Activity {
             if (playerState == PlayerState.CLOSED) {
                 return;
             }
+            boolean wasPlaying = isVideoPlaying;
             playerState = PlayerState.MINIMIZED;
             playerContainer.setVisibility(View.VISIBLE);
+            playerContainer.setTranslationX(0f);
+            playerContainer.setTranslationY(0f);
+            playerContainer.setScaleX(1f);
+            playerContainer.setScaleY(1f);
+            playerContainer.setAlpha(1f);
 
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(Color.parseColor("#212121"));
@@ -303,9 +484,14 @@ public class MainActivity extends Activity {
             playerContainer.setBackground(bg);
             playerContainer.setClipToOutline(true);
 
+            int slotW = dpToPx(114);
+            int slotH = dpToPx(64);
+            int fullW = Math.max(getResources().getDisplayMetrics().widthPixels, dpToPx(360));
+            int fullH = Math.max(fullW * 9 / 16, dpToPx(202));
+
             FrameLayout.LayoutParams containerParams = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    dpToPx(64)
+                    slotH
             );
             containerParams.gravity = Gravity.BOTTOM;
             containerParams.leftMargin = dpToPx(8);
@@ -313,12 +499,15 @@ public class MainActivity extends Activity {
             containerParams.bottomMargin = dpToPx(56);
             playerContainer.setLayoutParams(containerParams);
 
-            FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
-                    dpToPx(114),
-                    dpToPx(64)
-            );
-            webParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
-            playerWebView.setLayoutParams(webParams);
+            FrameLayout.LayoutParams slotParams = new FrameLayout.LayoutParams(slotW, slotH);
+            slotParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            videoSlot.setLayoutParams(slotParams);
+
+            playerWebView.setLayoutParams(new FrameLayout.LayoutParams(fullW, fullH));
+            playerWebView.setPivotX(0f);
+            playerWebView.setPivotY(0f);
+            playerWebView.setScaleX((float) slotW / (float) fullW);
+            playerWebView.setScaleY((float) slotH / (float) fullH);
 
             miniBarOverlay.setVisibility(View.VISIBLE);
             playerWebView.evaluateJavascript(
@@ -326,6 +515,9 @@ public class MainActivity extends Activity {
                     null
             );
             syncPipParams();
+            if (wasPlaying) {
+                resumeVideoIfNeeded();
+            }
         });
     }
 
@@ -333,6 +525,7 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> {
             playerState = PlayerState.CLOSED;
             isVideoPlaying = false;
+            userRequestedPause = true;
             playerWebView.evaluateJavascript(
                     "(function(){var v=document.querySelector('video');if(v)v.pause();})();",
                     null
@@ -468,8 +661,15 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setSupportMultipleWindows(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
+
+        String ua = settings.getUserAgentString();
+        if (ua != null) {
+            settings.setUserAgentString(ua.replace("; wv)", ")").replace("Version/4.0 ", ""));
+        }
 
         wv.setVerticalScrollBarEnabled(false);
         wv.setHorizontalScrollBarEnabled(false);
@@ -811,10 +1011,16 @@ public class MainActivity extends Activity {
             return;
         }
         if (isInPictureInPictureMode) {
+            boolean wasPlaying = isVideoPlaying;
             feedWebView.setVisibility(View.GONE);
             progressBar.setVisibility(View.GONE);
             miniBarOverlay.setVisibility(View.GONE);
             playerContainer.setVisibility(View.VISIBLE);
+            playerContainer.setTranslationX(0f);
+            playerContainer.setTranslationY(0f);
+            playerContainer.setScaleX(1f);
+            playerContainer.setScaleY(1f);
+            playerContainer.setAlpha(1f);
             playerContainer.setBackground(null);
             playerContainer.setBackgroundColor(Color.BLACK);
             playerContainer.setClipToOutline(false);
@@ -822,6 +1028,14 @@ public class MainActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
             ));
+            videoSlot.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+            ));
+            playerWebView.setPivotX(0f);
+            playerWebView.setPivotY(0f);
+            playerWebView.setScaleX(1f);
+            playerWebView.setScaleY(1f);
             playerWebView.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
@@ -830,6 +1044,9 @@ public class MainActivity extends Activity {
                     "(function(){var s=document.getElementById('__pipStyle');if(!s){s=document.createElement('style');s.id='__pipStyle';s.textContent='#player-container-id,.player-container,#movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;background:#000!important;}video{width:100%!important;height:100%!important;object-fit:contain!important;}.ytp-chrome-top,.ytp-chrome-bottom{display:none!important;}';document.head.appendChild(s);}})();",
                     null
             );
+            if (wasPlaying) {
+                resumeVideoIfNeeded();
+            }
         } else {
             feedWebView.setVisibility(View.VISIBLE);
             playerWebView.evaluateJavascript(
@@ -902,6 +1119,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (isInPictureInPictureModeSafe()) {
+            return;
+        }
         CookieManager.getInstance().flush();
     }
 

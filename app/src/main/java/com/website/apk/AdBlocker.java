@@ -212,40 +212,9 @@ public final class AdBlocker {
             "var uxStyle=document.createElement('style');" +
             "uxStyle.textContent='body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-mobile-topbar-renderer{display:none!important;}';" +
             "(document.head||document.documentElement).appendChild(uxStyle);" +
-            "var startX=0,startY=0,tracking=false,dragging=false,dragEl=null;" +
-            "document.addEventListener('touchstart',function(e){" +
-            "if(e.touches.length!==1||document.fullscreenElement){tracking=false;return;}" +
-            "var p=e.target&&e.target.closest?e.target.closest('#player-container-id,.player-container,#movie_player,video'):null;" +
-            "if(p){startX=e.touches[0].clientX;startY=e.touches[0].clientY;tracking=true;dragging=false;dragEl=document.querySelector('#player-container-id,.player-container,#movie_player')||p;}else{tracking=false;dragEl=null;}" +
-            "},{passive:true});" +
-            "document.addEventListener('touchmove',function(e){" +
-            "if(!tracking||!dragEl||e.touches.length!==1)return;" +
-            "var dx=e.touches[0].clientX-startX;" +
-            "var dy=e.touches[0].clientY-startY;" +
-            "if(!dragging&&dy>14&&dy>Math.abs(dx)*1.15){dragging=true;}" +
-            "if(dragging&&dy>0){" +
-            "var offset=Math.min(dy*0.65,180);" +
-            "dragEl.style.transition='none';" +
-            "dragEl.style.transform='translateY('+offset+'px) scale('+(1-offset*0.001)+')';" +
-            "}" +
-            "},{passive:true});" +
-            "document.addEventListener('touchend',function(e){" +
-            "if(!tracking)return;" +
-            "var dy=e.changedTouches.length?(e.changedTouches[0].clientY-startY):0;" +
-            "tracking=false;" +
-            "if(dragEl){" +
-            "dragEl.style.transition='transform 0.16s ease-out';" +
-            "dragEl.style.transform='';" +
-            "}" +
-            "if(dragging&&dy>65){" +
-            "dragging=false;" +
-            "if(window.AndroidNavBridge){window.AndroidNavBridge.minimizePlayer();}" +
-            "}" +
-            "dragging=false;dragEl=null;" +
-            "},{passive:true});" +
             "var lastTap=0;" +
             "document.addEventListener('touchend',function(e){" +
-            "if(dragging||!e.changedTouches.length)return;" +
+            "if(!e.changedTouches.length)return;" +
             "var p=e.target&&e.target.closest?e.target.closest('#movie_player,.html5-video-player'):null;" +
             "if(!p)return;" +
             "var now=Date.now();" +
@@ -269,6 +238,7 @@ public final class AdBlocker {
             "try{" +
             "Object.defineProperty(document,'hidden',{get:function(){return false;},configurable:true});" +
             "Object.defineProperty(document,'visibilityState',{get:function(){return 'visible';},configurable:true});" +
+            "document.hasFocus=function(){return true;};" +
             "}catch(e){}" +
             "var origAdd=document.addEventListener.bind(document);" +
             "document.addEventListener=function(type,fn,opts){" +
