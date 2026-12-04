@@ -509,17 +509,11 @@ public class MainActivity extends Activity {
             playerContainer.setScaleX(1f);
             playerContainer.setScaleY(1f);
             playerContainer.setAlpha(1f);
-
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(Color.parseColor("#212121"));
-            bg.setCornerRadius(dpToPx(12));
-            playerContainer.setBackground(bg);
-            playerContainer.setClipToOutline(true);
+            playerContainer.setBackgroundColor(Color.parseColor("#212121"));
+            playerContainer.setClipToOutline(false);
 
             int slotW = dpToPx(114);
             int slotH = dpToPx(64);
-            int fullW = Math.max(getResources().getDisplayMetrics().widthPixels, dpToPx(360));
-            int fullH = Math.max(fullW * 9 / 16, dpToPx(202));
 
             FrameLayout.LayoutParams containerParams = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -535,11 +529,12 @@ public class MainActivity extends Activity {
             slotParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
             videoSlot.setLayoutParams(slotParams);
 
-            playerWebView.setLayoutParams(new FrameLayout.LayoutParams(fullW, fullH));
-            playerWebView.setPivotX(0f);
-            playerWebView.setPivotY(0f);
-            playerWebView.setScaleX((float) slotW / (float) fullW);
-            playerWebView.setScaleY((float) slotH / (float) fullH);
+            playerWebView.setScaleX(1f);
+            playerWebView.setScaleY(1f);
+            playerWebView.setLayoutParams(new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+            ));
 
             miniBarOverlay.setVisibility(View.VISIBLE);
             playerWebView.evaluateJavascript(
