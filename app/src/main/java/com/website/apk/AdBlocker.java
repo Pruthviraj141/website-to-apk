@@ -189,9 +189,12 @@ public final class AdBlocker {
             "if(!active||active.tagName!=='VIDEO')return;" +
             "var all=document.querySelectorAll('video');" +
             "for(var i=0;i<all.length;i++){" +
-            "if(all[i]!==active&&!all[i].paused){try{all[i].pause();}catch(err){}}" +
+            "if(all[i]!==active){" +
+            "try{all[i].pause();all[i].removeAttribute('src');all[i].load();}catch(err){}" +
+            "}" +
             "}" +
             "active.style.opacity='1';active.style.visibility='visible';" +
+            "try{var prev=active.style.display;active.style.display='none';void active.offsetHeight;active.style.display=prev||'block';}catch(err){}" +
             "var r=active.closest?active.closest('ytm-reel-video-renderer,reel-video-renderer'):null;" +
             "if(r){var ov=r.querySelectorAll('.ytp-cued-thumbnail-overlay,.player-thumbnail-overlay');for(var j=0;j<ov.length;j++){ov[j].style.display='none';}}" +
             "},true);" +

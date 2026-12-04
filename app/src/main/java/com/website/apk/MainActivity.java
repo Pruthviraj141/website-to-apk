@@ -78,6 +78,7 @@ public class MainActivity extends AppCompatActivity {
     private ImageButton miniPlayPauseBtn;
     private ProgressBar progressBar;
     private LinearLayout errorLayout;
+    private LinearLayout shortsNavBar;
 
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -186,6 +187,8 @@ public class MainActivity extends AppCompatActivity {
         errorLayout.setVisibility(View.GONE);
         rootLayout.addView(errorLayout);
 
+        setupShortsControls();
+
         setContentView(rootLayout);
 
         configureFeedWebView();
@@ -199,6 +202,76 @@ public class MainActivity extends AppCompatActivity {
         } else {
             feedWebView.restoreState(savedInstanceState);
         }
+    }
+
+    private void setupShortsControls() {
+        shortsNavBar = new LinearLayout(this);
+        shortsNavBar.setOrientation(LinearLayout.VERTICAL);
+        shortsNavBar.setGravity(Gravity.CENTER);
+        shortsNavBar.setVisibility(View.GONE);
+
+        Button upBtn = createShortsNavButton("▲", "Previous Short", () -> navigateShort(-1));
+        Button downBtn = createShortsNavButton("▼", "Next Short", () -> navigateShort(1));
+
+        LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(dpToPx(42), dpToPx(42));
+        btnParams.bottomMargin = dpToPx(10);
+        shortsNavBar.addView(upBtn, btnParams);
+        shortsNavBar.addView(downBtn, new LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)));
+
+        FrameLayout.LayoutParams navParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        navParams.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
+        navParams.rightMargin = dpToPx(10);
+        rootLayout.addView(shortsNavBar, navParams);
+    }
+
+    private Button createShortsNavButton(String label, String desc, Runnable action) {
+        Button btn = new Button(this);
+        btn.setText(label);
+        btn.setTextSize(14f);
+        btn.setTextColor(Color.WHITE);
+        btn.setPadding(0, 0, 0, 0);
+        btn.setContentDescription(desc);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        bg.setColor(Color.parseColor("#99181818"));
+        bg.setStroke(dpToPx(1), Color.parseColor("#44FFFFFF"));
+        btn.setBackground(bg);
+        btn.setOnClickListener(v -> action.run());
+        return btn;
+    }
+
+    private void navigateShort(int direction) {
+        String selector = direction < 0
+                ? "#navigation-button-up button, button[aria-label*='Previous']"
+                : "#navigation-button-down button, button[aria-label*='Next']";
+        String key = direction < 0 ? "ArrowUp" : "ArrowDown";
+        int keyCode = direction < 0 ? 38 : 40;
+        String js = "(function(){" +
+                "var vs=document.querySelectorAll('video');" +
+                "for(var i=0;i<vs.length;i++){try{vs[i].pause();vs[i].removeAttribute('src');vs[i].load();}catch(e){}}" +
+                "var b=document.querySelector(\"" + selector + "\");" +
+                "if(b){b.click();return;}" +
+                "var reels=document.querySelectorAll('ytm-reel-video-renderer,reel-video-renderer');" +
+                "for(var j=0;j<reels.length;j++){" +
+                "if(reels[j].hasAttribute('is-active')){" +
+                "var target=reels[j+(" + direction + ")];" +
+                "if(target){target.scrollIntoView({behavior:'smooth',block:'start'});return;}" +
+                "}" +
+                "}" +
+                "document.dispatchEvent(new KeyboardEvent('keydown',{key:'" + key + "',code:'" + key + "',keyCode:" + keyCode + ",which:" + keyCode + ",bubbles:true}));" +
+                "})();";
+        feedWebView.evaluateJavascript(js, null);
+    }
+
+    private void updateShortsBarVisibility() {
+        if (shortsNavBar == null) {
+            return;
+        }
+        boolean show = isOnShorts && playerState != PlayerState.EXPANDED && !isFullscreenMode;
+        shortsNavBar.setVisibility(show ? View.VISIBLE : View.GONE);
     }
 
     private void setupPlayerOverlay() {
@@ -459,6 +532,7 @@ public class MainActivity extends AppCompatActivity {
     private void expandPlayer() {
         runOnUiThread(() -> {
             playerState = PlayerState.EXPANDED;
+            updateShortsBarVisibility();
             playerContainer.setVisibility(View.VISIBLE);
             playerContainer.setTranslationX(0f);
             playerContainer.setTranslationY(0f);
@@ -510,6 +584,7 @@ public class MainActivity extends AppCompatActivity {
             );
 
             playerState = PlayerState.MINIMIZED;
+            updateShortsBarVisibility();
             playerContainer.setVisibility(View.VISIBLE);
             playerContainer.setTranslationX(0f);
             playerContainer.setTranslationY(0f);
@@ -559,6 +634,7 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             applyLandscapeVideoFullscreen(false);
             playerState = PlayerState.CLOSED;
+            updateShortsBarVisibility();
             isVideoPlaying = false;
             userRequestedPause = true;
             playerWebView.evaluateJavascript(
@@ -728,6 +804,8 @@ public class MainActivity extends AppCompatActivity {
 
             @JavascriptInterface
             public void onPathChanged(boolean shorts) {
+                isOnShorts = shorts;
+                runOnUiThread(() -> updateShortsBarVisibility());
             }
         }, "AndroidNavBridge");
 
@@ -833,6 +911,8 @@ public class MainActivity extends AppCompatActivity {
 
             @JavascriptInterface
             public void onPathChanged(boolean shorts) {
+                isOnShorts = shorts;
+                runOnUiThread(() -> updateShortsBarVisibility());
             }
         }, "AndroidNavBridge");
 
