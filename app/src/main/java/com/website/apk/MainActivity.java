@@ -92,6 +92,7 @@ public class MainActivity extends AppCompatActivity {
     private PlayerState playerState = PlayerState.CLOSED;
     private volatile boolean isVideoPlaying = false;
     private volatile boolean userRequestedPause = false;
+    private volatile boolean isOnShorts = false;
     private volatile boolean isFullscreenMode = false;
 
     private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
@@ -804,8 +805,6 @@ public class MainActivity extends AppCompatActivity {
 
             @JavascriptInterface
             public void onPathChanged(boolean shorts) {
-                isOnShorts = shorts;
-                runOnUiThread(() -> updateShortsBarVisibility());
             }
         }, "AndroidNavBridge");
 
@@ -911,8 +910,6 @@ public class MainActivity extends AppCompatActivity {
 
             @JavascriptInterface
             public void onPathChanged(boolean shorts) {
-                isOnShorts = shorts;
-                runOnUiThread(() -> updateShortsBarVisibility());
             }
         }, "AndroidNavBridge");
 
