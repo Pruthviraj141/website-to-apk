@@ -82,8 +82,6 @@ public class MainActivity extends Activity {
     private PlayerState playerState = PlayerState.CLOSED;
     private volatile boolean isVideoPlaying = false;
     private volatile boolean userRequestedPause = false;
-    private volatile boolean playerWarmed = false;
-    private volatile boolean playerWarmingStarted = false;
 
     private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
         @Override
@@ -112,7 +110,7 @@ public class MainActivity extends Activity {
             } else if (BackgroundPlaybackService.ACTION_PAUSE.equals(action)) {
                 userRequestedPause = true;
                 target.evaluateJavascript(
-                        "(function(){window.__lockPlaybackUntil=0;var v=document.querySelector('video');if(v&&!v.paused)v.pause();})();",
+                        "(function(){window.__allowUserPause=true;try{var v=document.querySelector('video');if(v&&!v.paused)v.pause();}finally{window.__allowUserPause=false;}})();",
                         null
                 );
             } else if (BackgroundPlaybackService.ACTION_NEXT.equals(action)) {
@@ -390,21 +388,12 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void prewarmPlayerIfNeeded() {
-        if (playerWarmingStarted || playerWebView == null) {
-            return;
-        }
-        playerWarmingStarted = true;
-        playerContainer.setVisibility(View.INVISIBLE);
-        playerWebView.loadUrl("https://m.youtube.com/");
-    }
-
     private void togglePlaybackInWebView(BackgroundWebView target) {
         if (target == null) {
             return;
         }
         target.evaluateJavascript(
-                "(function(){window.__lockPlaybackUntil=0;var v=document.querySelector('video');if(v){if(v.paused){v.play();return 'play';}else{v.pause();return 'pause';}}return '';})();",
+                "(function(){var v=document.querySelector('video');if(v){if(v.paused){v.play();return 'play';}else{window.__allowUserPause=true;try{v.pause();}finally{window.__allowUserPause=false;}return 'pause';}}return '';})();",
                 value -> userRequestedPause = "\"pause\"".equals(value)
         );
     }
@@ -424,30 +413,12 @@ public class MainActivity extends Activity {
     private void openVideoInPlayer(String url) {
         runOnUiThread(() -> {
             userRequestedPause = false;
+            feedWebView.evaluateJavascript(
+                    "(function(){var vs=document.querySelectorAll('video');for(var i=0;i<vs.length;i++){vs[i].pause();}})();",
+                    null
+            );
             expandPlayer();
-            if (playerWarmed) {
-                Uri uri = Uri.parse(url);
-                String pathAndQuery = uri.getEncodedPath();
-                if (pathAndQuery == null) {
-                    pathAndQuery = "/watch";
-                }
-                if (uri.getEncodedQuery() != null) {
-                    pathAndQuery += "?" + uri.getEncodedQuery();
-                }
-                String escaped = pathAndQuery.replace("'", "\\'");
-                String spaNavJs = "(function(){" +
-                        "var a=document.createElement('a');" +
-                        "a.href='" + escaped + "';" +
-                        "a.style.display='none';" +
-                        "(document.body||document.documentElement).appendChild(a);" +
-                        "a.click();" +
-                        "setTimeout(function(){a.remove();},100);" +
-                        "})();";
-                playerWebView.evaluateJavascript(spaNavJs, null);
-            } else {
-                playerWarmingStarted = true;
-                playerWebView.loadUrl(url);
-            }
+            playerWebView.loadUrl(url);
         });
     }
 
@@ -485,7 +456,7 @@ public class MainActivity extends Activity {
 
             miniBarOverlay.setVisibility(View.GONE);
             playerWebView.evaluateJavascript(
-                    "(function(){var s=document.getElementById('__miniPlayerStyle');if(s)s.remove();})();",
+                    "(function(){window.__preventAutoPause=false;var s=document.getElementById('__miniPlayerStyle');if(s)s.remove();})();",
                     null
             );
         });
@@ -498,7 +469,7 @@ public class MainActivity extends Activity {
             }
             boolean wasPlaying = isVideoPlaying && !userRequestedPause;
             playerWebView.evaluateJavascript(
-                    "(function(){window.__lockPlaybackUntil=Date.now()+1200;})();",
+                    "(function(){window.__preventAutoPause=true;window.__allowUserPause=false;})();",
                     null
             );
 
@@ -553,19 +524,12 @@ public class MainActivity extends Activity {
             isVideoPlaying = false;
             userRequestedPause = true;
             playerWebView.evaluateJavascript(
-                    "(function(){window.__lockPlaybackUntil=0;var v=document.querySelector('video');if(v)v.pause();})();",
+                    "(function(){window.__preventAutoPause=false;window.__allowUserPause=true;var v=document.querySelector('video');if(v)v.pause();})();",
                     null
             );
-            playerContainer.setVisibility(View.INVISIBLE);
+            playerContainer.setVisibility(View.GONE);
             miniBarOverlay.setVisibility(View.GONE);
-            if (playerWarmed) {
-                playerWebView.evaluateJavascript(
-                        "(function(){var a=document.createElement('a');a.href='/';a.style.display='none';(document.body||document.documentElement).appendChild(a);a.click();setTimeout(function(){a.remove();},100);})();",
-                        null
-                );
-            } else {
-                playerWebView.loadUrl("about:blank");
-            }
+            playerWebView.loadUrl("about:blank");
             notifyServicePlaybackState(getString(R.string.app_name), "Background playback ready", false);
         });
     }
@@ -715,6 +679,13 @@ public class MainActivity extends Activity {
             public void minimizePlayer() {
                 MainActivity.this.minimizePlayer();
             }
+
+            @JavascriptInterface
+            public void onOpenShorts() {
+                if (playerState != PlayerState.CLOSED) {
+                    closePlayer();
+                }
+            }
         }, "AndroidNavBridge");
 
         feedWebView.addJavascriptInterface(new Object() {
@@ -781,7 +752,6 @@ public class MainActivity extends Activity {
                     errorLayout.setVisibility(View.GONE);
                     feedWebView.setVisibility(View.VISIBLE);
                 }
-                prewarmPlayerIfNeeded();
             }
 
             @Override
@@ -812,6 +782,13 @@ public class MainActivity extends Activity {
             @JavascriptInterface
             public void minimizePlayer() {
                 MainActivity.this.minimizePlayer();
+            }
+
+            @JavascriptInterface
+            public void onOpenShorts() {
+                if (playerState != PlayerState.CLOSED) {
+                    closePlayer();
+                }
             }
         }, "AndroidNavBridge");
 
@@ -876,9 +853,6 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 if ("about:blank".equals(url)) {
                     return;
-                }
-                if (url != null && url.contains("youtube.com")) {
-                    playerWarmed = true;
                 }
                 CookieManager.getInstance().flush();
                 if (BuildConfig.BACKGROUND_PLAYBACK) {

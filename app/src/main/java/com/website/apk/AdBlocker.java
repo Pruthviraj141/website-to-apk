@@ -186,6 +186,9 @@ public final class AdBlocker {
             "window.AndroidNavBridge.openVideo(u.href);" +
             "return true;" +
             "}" +
+            "if(u.pathname.indexOf('/shorts')===0&&window.AndroidNavBridge.onOpenShorts){" +
+            "window.AndroidNavBridge.onOpenShorts();" +
+            "}" +
             "}catch(e){}" +
             "return false;" +
             "}" +
@@ -242,7 +245,7 @@ public final class AdBlocker {
             "try{" +
             "var origPause=HTMLMediaElement.prototype.pause;" +
             "HTMLMediaElement.prototype.pause=function(){" +
-            "if(window.__lockPlaybackUntil&&Date.now()<window.__lockPlaybackUntil){return;}" +
+            "if(window.__preventAutoPause&&!window.__allowUserPause){return;}" +
             "return origPause.apply(this,arguments);" +
             "};" +
             "}catch(e){}" +
