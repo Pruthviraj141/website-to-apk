@@ -2,7 +2,6 @@ package com.website.apk;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -14,7 +13,6 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -44,10 +42,20 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import com.google.android.material.card.MaterialCardView;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivity extends Activity {
+public class MainActivity extends AppCompatActivity {
 
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_GEO_PERMISSION = 1002;
@@ -61,8 +69,9 @@ public class MainActivity extends Activity {
     }
 
     private FrameLayout rootLayout;
+    private SwipeRefreshLayout swipeRefreshLayout;
     private BackgroundWebView feedWebView;
-    private FrameLayout playerContainer;
+    private MaterialCardView playerContainer;
     private FrameLayout videoSlot;
     private BackgroundWebView playerWebView;
     private LinearLayout miniBarOverlay;
@@ -84,6 +93,8 @@ public class MainActivity extends Activity {
     private PlayerState playerState = PlayerState.CLOSED;
     private volatile boolean isVideoPlaying = false;
     private volatile boolean userRequestedPause = false;
+    private volatile boolean isOnShorts = false;
+    private volatile boolean isFullscreenMode = false;
 
     private final BroadcastReceiver playbackReceiver = new BroadcastReceiver() {
         @Override
@@ -128,20 +139,50 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setStatusBarColor(Color.parseColor("#0F0F0F"));
         getWindow().setNavigationBarColor(Color.parseColor("#0F0F0F"));
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+        insetsController.setAppearanceLightNavigationBars(false);
 
         rootLayout = new FrameLayout(this);
-        rootLayout.setFitsSystemWindows(true);
         rootLayout.setBackgroundColor(Color.parseColor("#0F0F0F"));
 
-        feedWebView = new BackgroundWebView(this);
-        feedWebView.setBackgroundColor(Color.parseColor("#0F0F0F"));
-        feedWebView.setLayoutParams(new FrameLayout.LayoutParams(
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout, (v, windowInsets) -> {
+            if (isFullscreenMode) {
+                v.setPadding(0, 0, 0, 0);
+                return WindowInsetsCompat.CONSUMED;
+            }
+            Insets sys = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(sys.left, sys.top, sys.right, Math.max(sys.bottom, ime.bottom));
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        swipeRefreshLayout = new SwipeRefreshLayout(this);
+        swipeRefreshLayout.setColorSchemeColors(Color.parseColor("#FF0033"));
+        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(Color.parseColor("#212121"));
+        swipeRefreshLayout.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
-        rootLayout.addView(feedWebView);
+
+        feedWebView = new BackgroundWebView(this);
+        feedWebView.setBackgroundColor(Color.parseColor("#0F0F0F"));
+        feedWebView.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        swipeRefreshLayout.addView(feedWebView);
+        swipeRefreshLayout.setOnRefreshListener(() -> feedWebView.reload());
+        swipeRefreshLayout.setOnChildScrollUpCallback((parent, child) ->
+                isOnShorts || playerState == PlayerState.EXPANDED || feedWebView.getScrollY() > 0
+        );
+        rootLayout.addView(swipeRefreshLayout);
 
         setupPlayerOverlay();
 
@@ -177,19 +218,26 @@ public class MainActivity extends Activity {
     }
 
     private void setupPlayerOverlay() {
-        playerContainer = new FrameLayout(this);
-        playerContainer.setBackgroundColor(Color.parseColor("#0F0F0F"));
+        playerContainer = new MaterialCardView(this);
+        playerContainer.setCardBackgroundColor(Color.parseColor("#0F0F0F"));
+        playerContainer.setRadius(0f);
+        playerContainer.setCardElevation(0f);
+        playerContainer.setStrokeWidth(0);
         playerContainer.setVisibility(View.GONE);
-        playerContainer.setElevation(dpToPx(10));
         rootLayout.addView(playerContainer, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        FrameLayout innerHost = new FrameLayout(this);
+        playerContainer.addView(innerHost, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
 
         videoSlot = new FrameLayout(this);
         videoSlot.setBackgroundColor(Color.BLACK);
-        videoSlot.setClipChildren(true);
-        playerContainer.addView(videoSlot, new FrameLayout.LayoutParams(
+        innerHost.addView(videoSlot, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         ));
@@ -241,7 +289,7 @@ public class MainActivity extends Activity {
         miniPlayPauseBtn.setColorFilter(Color.WHITE);
         miniPlayPauseBtn.setContentDescription("Play or Pause");
         miniPlayPauseBtn.setOnClickListener(v -> togglePlaybackInWebView(playerWebView));
-        miniBarOverlay.addView(miniPlayPauseBtn, new LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)));
+        miniBarOverlay.addView(miniPlayPauseBtn, new LinearLayout.LayoutParams(dpToPx(44), dpToPx(44)));
 
         ImageButton closeBtn = new ImageButton(this);
         closeBtn.setBackgroundColor(Color.TRANSPARENT);
@@ -249,14 +297,14 @@ public class MainActivity extends Activity {
         closeBtn.setColorFilter(Color.WHITE);
         closeBtn.setContentDescription("Close miniplayer");
         closeBtn.setOnClickListener(v -> closePlayer());
-        miniBarOverlay.addView(closeBtn, new LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)));
+        miniBarOverlay.addView(closeBtn, new LinearLayout.LayoutParams(dpToPx(44), dpToPx(44)));
 
         FrameLayout.LayoutParams miniOverlayParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
         );
         miniOverlayParams.leftMargin = dpToPx(114);
-        playerContainer.addView(miniBarOverlay, miniOverlayParams);
+        innerHost.addView(miniBarOverlay, miniOverlayParams);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -427,15 +475,17 @@ public class MainActivity extends Activity {
     private void expandPlayer() {
         runOnUiThread(() -> {
             playerState = PlayerState.EXPANDED;
+            swipeRefreshLayout.setEnabled(false);
             playerContainer.setVisibility(View.VISIBLE);
             playerContainer.setTranslationX(0f);
             playerContainer.setTranslationY(0f);
             playerContainer.setScaleX(1f);
             playerContainer.setScaleY(1f);
             playerContainer.setAlpha(1f);
-            playerContainer.setBackground(null);
-            playerContainer.setBackgroundColor(Color.parseColor("#0F0F0F"));
-            playerContainer.setClipToOutline(false);
+            playerContainer.setCardBackgroundColor(Color.parseColor("#0F0F0F"));
+            playerContainer.setRadius(0f);
+            playerContainer.setCardElevation(0f);
+            playerContainer.setStrokeWidth(0);
 
             playerContainer.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -447,10 +497,6 @@ public class MainActivity extends Activity {
                     ViewGroup.LayoutParams.MATCH_PARENT
             ));
 
-            playerWebView.setPivotX(0f);
-            playerWebView.setPivotY(0f);
-            playerWebView.setScaleX(1f);
-            playerWebView.setScaleY(1f);
             playerWebView.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
@@ -461,6 +507,10 @@ public class MainActivity extends Activity {
                     "(function(){window.__preventAutoPause=false;var s=document.getElementById('__miniPlayerStyle');if(s)s.remove();})();",
                     null
             );
+
+            if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                applyLandscapeVideoFullscreen(true);
+            }
         });
     }
 
@@ -469,6 +519,7 @@ public class MainActivity extends Activity {
             if (playerState == PlayerState.CLOSED) {
                 return;
             }
+            applyLandscapeVideoFullscreen(false);
             boolean wasPlaying = isVideoPlaying && !userRequestedPause;
             playerWebView.evaluateJavascript(
                     "(function(){window.__preventAutoPause=true;window.__allowUserPause=false;})();",
@@ -476,14 +527,18 @@ public class MainActivity extends Activity {
             );
 
             playerState = PlayerState.MINIMIZED;
+            swipeRefreshLayout.setEnabled(!isOnShorts);
             playerContainer.setVisibility(View.VISIBLE);
             playerContainer.setTranslationX(0f);
             playerContainer.setTranslationY(0f);
             playerContainer.setScaleX(1f);
             playerContainer.setScaleY(1f);
             playerContainer.setAlpha(1f);
-            playerContainer.setBackgroundColor(Color.parseColor("#212121"));
-            playerContainer.setClipToOutline(false);
+            playerContainer.setCardBackgroundColor(Color.parseColor("#212121"));
+            playerContainer.setRadius(dpToPx(12));
+            playerContainer.setCardElevation(dpToPx(8));
+            playerContainer.setStrokeColor(Color.parseColor("#26FFFFFF"));
+            playerContainer.setStrokeWidth(dpToPx(1));
 
             int slotW = dpToPx(114);
             int slotH = dpToPx(64);
@@ -495,15 +550,13 @@ public class MainActivity extends Activity {
             containerParams.gravity = Gravity.BOTTOM;
             containerParams.leftMargin = dpToPx(8);
             containerParams.rightMargin = dpToPx(8);
-            containerParams.bottomMargin = dpToPx(56);
+            containerParams.bottomMargin = dpToPx(52);
             playerContainer.setLayoutParams(containerParams);
 
             FrameLayout.LayoutParams slotParams = new FrameLayout.LayoutParams(slotW, slotH);
             slotParams.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
             videoSlot.setLayoutParams(slotParams);
 
-            playerWebView.setScaleX(1f);
-            playerWebView.setScaleY(1f);
             playerWebView.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
@@ -522,7 +575,9 @@ public class MainActivity extends Activity {
 
     private void closePlayer() {
         runOnUiThread(() -> {
+            applyLandscapeVideoFullscreen(false);
             playerState = PlayerState.CLOSED;
+            swipeRefreshLayout.setEnabled(!isOnShorts);
             isVideoPlaying = false;
             userRequestedPause = true;
             playerWebView.evaluateJavascript(
@@ -621,7 +676,7 @@ public class MainActivity extends Activity {
         retryBtn.setOnClickListener(v -> {
             hasMainFrameError = false;
             errorLayout.setVisibility(View.GONE);
-            feedWebView.setVisibility(View.VISIBLE);
+            swipeRefreshLayout.setVisibility(View.VISIBLE);
             if (feedWebView.getUrl() != null) {
                 feedWebView.reload();
             } else {
@@ -641,8 +696,9 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setGeolocationEnabled(true);
         settings.setUseWideViewPort(true);
-        settings.setLoadWithOverviewMode(true);
-        settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING);
+        settings.setLoadWithOverviewMode(false);
+        settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
+        settings.setTextZoom(100);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
@@ -687,6 +743,12 @@ public class MainActivity extends Activity {
                 if (playerState != PlayerState.CLOSED) {
                     closePlayer();
                 }
+            }
+
+            @JavascriptInterface
+            public void onPathChanged(boolean shorts) {
+                isOnShorts = shorts;
+                runOnUiThread(() -> swipeRefreshLayout.setEnabled(!shorts && playerState != PlayerState.EXPANDED));
             }
         }, "AndroidNavBridge");
 
@@ -742,6 +804,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                swipeRefreshLayout.setRefreshing(false);
                 CookieManager.getInstance().flush();
                 if (BuildConfig.BACKGROUND_PLAYBACK) {
                     AdBlocker.injectBackgroundPlayback(view);
@@ -752,7 +815,7 @@ public class MainActivity extends Activity {
                 AdBlocker.injectFeedUx(view);
                 if (!hasMainFrameError) {
                     errorLayout.setVisibility(View.GONE);
-                    feedWebView.setVisibility(View.VISIBLE);
+                    swipeRefreshLayout.setVisibility(View.VISIBLE);
                 }
             }
 
@@ -760,8 +823,9 @@ public class MainActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 super.onReceivedError(view, request, error);
                 if (request.isForMainFrame()) {
+                    swipeRefreshLayout.setRefreshing(false);
                     hasMainFrameError = true;
-                    feedWebView.setVisibility(View.GONE);
+                    swipeRefreshLayout.setVisibility(View.GONE);
                     errorLayout.setVisibility(View.VISIBLE);
                 }
             }
@@ -788,9 +852,10 @@ public class MainActivity extends Activity {
 
             @JavascriptInterface
             public void onOpenShorts() {
-                if (playerState != PlayerState.CLOSED) {
-                    closePlayer();
-                }
+            }
+
+            @JavascriptInterface
+            public void onPathChanged(boolean shorts) {
             }
         }, "AndroidNavBridge");
 
@@ -877,7 +942,7 @@ public class MainActivity extends Activity {
                 if (isPlayer && playerState != PlayerState.EXPANDED) {
                     return;
                 }
-                if (newProgress < 100) {
+                if (newProgress < 100 && !isFullscreenMode) {
                     progressBar.setVisibility(View.VISIBLE);
                     progressBar.setProgress(newProgress);
                 } else {
@@ -893,7 +958,7 @@ public class MainActivity extends Activity {
                 }
                 customView = view;
                 customViewCallback = callback;
-                feedWebView.setVisibility(View.GONE);
+                swipeRefreshLayout.setVisibility(View.GONE);
                 playerContainer.setVisibility(View.GONE);
                 rootLayout.addView(customView, new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -910,7 +975,7 @@ public class MainActivity extends Activity {
                 }
                 rootLayout.removeView(customView);
                 customView = null;
-                feedWebView.setVisibility(View.VISIBLE);
+                swipeRefreshLayout.setVisibility(View.VISIBLE);
                 if (playerState != PlayerState.CLOSED) {
                     playerContainer.setVisibility(View.VISIBLE);
                 }
@@ -980,6 +1045,7 @@ public class MainActivity extends Activity {
     }
 
     private void setFullscreenImmersive(boolean immersive) {
+        isFullscreenMode = immersive;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.layoutInDisplayCutoutMode = immersive
@@ -987,16 +1053,33 @@ public class MainActivity extends Activity {
                     : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
             getWindow().setAttributes(lp);
         }
-        rootLayout.setFitsSystemWindows(!immersive);
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (immersive) {
             progressBar.setVisibility(View.GONE);
-            getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            controller.hide(WindowInsetsCompat.Type.systemBars());
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars());
+        }
+        ViewCompat.requestApplyInsets(rootLayout);
+    }
+
+    private void applyLandscapeVideoFullscreen(boolean enable) {
+        if (playerWebView == null) {
+            return;
+        }
+        setFullscreenImmersive(enable);
+        if (enable) {
+            playerWebView.evaluateJavascript(
+                    "(function(){var s=document.getElementById('__landscapeFullStyle');if(!s){s=document.createElement('style');s.id='__landscapeFullStyle';s.textContent='#player-container-id,.player-container,#movie_player,.html5-video-player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:99999!important;background:#000!important;}video{width:100vw!important;height:100vh!important;object-fit:cover!important;}';document.head.appendChild(s);}})();",
+                    null
             );
         } else {
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            playerWebView.evaluateJavascript(
+                    "(function(){var s=document.getElementById('__landscapeFullStyle');if(s)s.remove();var v=document.querySelector('video');if(v)v.style.objectFit='';})();",
+                    null
+            );
         }
     }
 
@@ -1007,20 +1090,8 @@ public class MainActivity extends Activity {
             setFullscreenImmersive(true);
             return;
         }
-        if (playerState == PlayerState.EXPANDED && playerWebView != null) {
-            if (newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                setFullscreenImmersive(true);
-                playerWebView.evaluateJavascript(
-                        "(function(){var s=document.getElementById('__landscapeFullStyle');if(!s){s=document.createElement('style');s.id='__landscapeFullStyle';s.textContent='#player-container-id,.player-container,#movie_player{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:99999!important;background:#000!important;}video{width:100%!important;height:100%!important;object-fit:contain!important;}';document.head.appendChild(s);}})();",
-                        null
-                );
-            } else {
-                setFullscreenImmersive(false);
-                playerWebView.evaluateJavascript(
-                        "(function(){var s=document.getElementById('__landscapeFullStyle');if(s)s.remove();})();",
-                        null
-                );
-            }
+        if (playerState == PlayerState.EXPANDED) {
+            applyLandscapeVideoFullscreen(newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE);
         }
     }
 

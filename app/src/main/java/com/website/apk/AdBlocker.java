@@ -177,8 +177,12 @@ public final class AdBlocker {
             "if(window.__ytFeedInterceptActive)return;" +
             "window.__ytFeedInterceptActive=true;" +
             "var fs=document.createElement('style');" +
-            "fs.textContent='html,body{overscroll-behavior-y:contain;}::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer video,reel-video-renderer video{opacity:1!important;visibility:visible!important;}';" +
+            "fs.textContent='html,body{max-width:100vw;overflow-x:hidden;overscroll-behavior-y:contain;}::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer video,reel-video-renderer video{opacity:1!important;visibility:visible!important;}';" +
             "(document.head||document.documentElement).appendChild(fs);" +
+            "function notifyPath(){if(window.AndroidNavBridge&&window.AndroidNavBridge.onPathChanged){window.AndroidNavBridge.onPathChanged(location.pathname.indexOf('/shorts')===0);}}" +
+            "notifyPath();" +
+            "window.addEventListener('popstate',notifyPath);" +
+            "document.addEventListener('yt-navigate-finish',notifyPath);" +
             "document.addEventListener('play',function(e){" +
             "if(location.pathname.indexOf('/shorts')!==0)return;" +
             "var active=e.target;" +
@@ -215,7 +219,9 @@ public final class AdBlocker {
             "var origPush=history.pushState.bind(history);" +
             "history.pushState=function(state,title,url){" +
             "if(url&&handleWatchUrl(String(url)))return;" +
-            "return origPush(state,title,url);" +
+            "var r=origPush(state,title,url);" +
+            "notifyPath();" +
+            "return r;" +
             "};" +
             "}catch(e){}" +
             "})();";
@@ -225,8 +231,24 @@ public final class AdBlocker {
             "if(window.__ytPlayerUxActive)return;" +
             "window.__ytPlayerUxActive=true;" +
             "var uxStyle=document.createElement('style');" +
-            "uxStyle.textContent='html,body{overscroll-behavior-y:contain;}::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-mobile-topbar-renderer{display:none!important;}';" +
+            "uxStyle.textContent='html,body{max-width:100vw;overflow-x:hidden;overscroll-behavior-y:contain;}::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-mobile-topbar-renderer{display:none!important;}';" +
             "(document.head||document.documentElement).appendChild(uxStyle);" +
+            "var pinchStart=0;" +
+            "document.addEventListener('touchstart',function(e){" +
+            "if(e.touches.length===2){" +
+            "pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);" +
+            "}" +
+            "},{passive:true});" +
+            "document.addEventListener('touchmove',function(e){" +
+            "if(e.touches.length===2&&pinchStart>0){" +
+            "var dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);" +
+            "var v=document.querySelector('#movie_player video,video');" +
+            "if(v){" +
+            "if(dist-pinchStart>40){v.style.objectFit='cover';pinchStart=dist;}" +
+            "else if(pinchStart-dist>40){v.style.objectFit='contain';pinchStart=dist;}" +
+            "}" +
+            "}" +
+            "},{passive:true});" +
             "var lastTap=0;" +
             "document.addEventListener('touchend',function(e){" +
             "if(!e.changedTouches.length)return;" +
