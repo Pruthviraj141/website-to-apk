@@ -1234,6 +1234,18 @@
       from { transform: translateY(5px) scale(.82); opacity: .45; }
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
+
+    /* Scroll adds parallax while the artwork keeps its own continuous loop. */
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.depth-layer, .card-orbits, .art-object, .hero .screen-cover .record, .media-scrub::after, .music-card .app-art .large-wave i) {
+        animation-timeline: auto !important;
+        animation-range: normal !important;
+      }
+      [data-depth-live] :is(.depth-layer, .card-orbits, .art-object) {
+        transform: translate3d(calc(var(--drift, 0) * var(--depth-x, 0px)), calc(var(--drift, 0) * var(--depth-y, 0px)), 0) rotate(calc(var(--drift, 0) * var(--depth-turn, 0deg)));
+      }
+      [data-depth-live] .screen-cover .record { transform: rotate(calc(-24deg + (var(--drift, 0) * 70deg))); }
+    }
     /* The sleeve colours repeat on the app index, artwork and download controls. */
     .hero { background: #101013; }
     .install-section { background: #101012; }
@@ -1623,6 +1635,7 @@
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
       const guide = document.querySelector(".install-guide");
       const steps = [...guide.querySelectorAll(".step")];
+      const artScenes = [...document.querySelectorAll(".hero-art, .app-art")];
       const navigation = [...document.querySelectorAll(".nav-links a")];
       const activeSections = new Set();
       let guideInView = false;
@@ -1662,6 +1675,15 @@
         const viewportHeight = innerHeight;
         const reduce = reduceMotion.matches;
         const guideBounds = guideInView && !reduce ? guide.getBoundingClientRect() : null;
+        if (!reduce) {
+          for (const scene of artScenes) {
+            const bounds = scene.getBoundingClientRect();
+            const progress = (viewportHeight - bounds.top) / (viewportHeight + bounds.height);
+            const drift = clamp((progress - .05) / .9) * 2 - 1;
+            scene.style.setProperty("--drift", drift.toFixed(4));
+            scene.setAttribute("data-depth-live", "");
+          }
+        }
         if (guideBounds || reduce) {
           const progress = reduce ? 1 : clamp(
             (viewportHeight * .88 - guideBounds.top) / Math.max(140, guideBounds.height * .81)
@@ -1684,7 +1706,7 @@
 
       guideVisibility.observe(guide);
       addEventListener("scroll", () => {
-        if (guideInView && !reduceMotion.matches) schedule();
+        if (!reduceMotion.matches) schedule();
       }, { passive: true });
       addEventListener("resize", schedule, { passive: true });
       if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", schedule);
