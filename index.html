@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#09090b">
   <meta name="color-scheme" content="dark">
-  <title>Auralis — A little more play</title>
-  <meta name="description" content="Auralis has three simple, unofficial Android apps for YouTube, Spotify and YouTube Music.">
+  <title>ProForFree — Android apps, made simple</title>
+  <meta name="description" content="ProForFree has three simple, unofficial Android apps for YouTube, Spotify and YouTube Music.">
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Auralis — A little more play">
+  <meta property="og:title" content="ProForFree — Android apps, made simple">
   <meta property="og:description" content="Three simple Android apps for YouTube, Spotify and YouTube Music. See features and download instructions.">
-  <meta property="og:site_name" content="Auralis">
+  <meta property="og:site_name" content="ProForFree">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Auralis — A little more play">
+  <meta name="twitter:title" content="ProForFree — Android apps, made simple">
   <meta name="twitter:description" content="Three simple Android apps for YouTube, Spotify and YouTube Music.">
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='19' fill='%230c121a'/%3E%3Cpath d='M18 45 32 16l14 29M24 34h16' fill='none' stroke='%23f8bc82' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='19' fill='%230c121a'/%3E%3Cpath d='M20 46V18h15a10 10 0 0 1 0 20H20' fill='none' stroke='%23f8bc82' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
   <style>
     :root {
@@ -661,6 +661,54 @@
     @media (hover: none) {
       .button:hover { transform: none; }
     }
+
+    /* Clear navigation and compact actions on phones */
+    .site-header { position: sticky; top: 0; background: rgba(9,9,11,.94); backdrop-filter: blur(16px); }
+    .nav-links a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 13px; border-radius: 999px; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--text); background: rgba(255,255,255,.08); }
+    .button:focus-visible, .nav-links a:focus-visible { outline-offset: 3px; }
+    @media (max-width: 699px) {
+      html { scroll-padding-top: 118px; }
+      [id] { scroll-margin-top: 118px; }
+      .site-header { box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+      .nav { flex-wrap: wrap; row-gap: 0; padding-block: 6px; }
+      .brand { min-height: 46px; font-size: 1.08rem; letter-spacing: -.035em; }
+      .brand-mark { width: 29px; height: 29px; }
+      .nav-links { display: flex; width: 100%; gap: 4px; padding-bottom: 4px; }
+      .nav-links > a { display: inline-flex; font-size: .79rem; min-height: 40px; padding-inline: 12px; }
+      .nav-links > a:first-child { color: var(--text); background: rgba(255,255,255,.08); }
+      .hero-grid { padding-block: 34px 20px; gap: 4px; }
+      h1 { font-size: clamp(2.7rem, 13vw, 4.2rem); line-height: 1.03; margin-top: 16px; }
+      .js .hero.in-view .headline-piece { animation: none; }
+      .hero-description { max-width: 32ch; line-height: 1.5; }
+      .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .hero-actions .button { min-width: 0; font-size: .79rem; gap: 6px; }
+      .hero-art { height: 300px; min-height: 0; }
+      .phone { transform: rotate(-5deg) scale(.74); }
+      .floating-label { max-width: 130px; }
+      .label-top { top: 22px; }
+      .label-bottom { bottom: 16px; }
+      .art-caption { display: none; }
+      .section { padding-block: 46px; }
+      .app-card { border-radius: 20px; padding: 20px; }
+      .app-art { height: 90px; margin-block: 4px 6px; }
+      .play-art { width: 92px; height: 92px; }
+      .large-wave { transform: scale(.72); }
+      .app-card h3 { font-size: 1.55rem; }
+      .features { margin-block: 18px; gap: 8px; }
+      .features li { font-size: .86rem; line-height: 1.4; }
+      .file-note { margin-top: 8px; }
+      .install-guide { margin-top: 26px; }
+      .step { min-height: 120px; padding-bottom: 18px; }
+      .faq summary { padding-block: 13px; }
+      .footer-top { gap: 18px; }
+    }
+    @media (max-width: 360px) {
+      .hero-actions { grid-template-columns: 1fr; }
+      .hero-art { min-height: 260px; }
+      .floating-label { max-width: 112px; }
+      .version { font-size: .62rem; }
+    }
   </style>
 </head>
 
@@ -669,15 +717,15 @@
 
   <header class="site-header">
     <nav class="nav container" aria-label="Main navigation">
-      <a class="brand" href="#main" aria-label="Auralis home">
+      <a class="brand" href="#main" aria-label="ProForFree home">
         <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <path d="M8 31 20 7l12 24M13 22h14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11 32V8h13a8 8 0 0 1 0 16H11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        Auralis
+        ProForFree
       </a>
       <div class="nav-links">
-        <a href="#apps">The apps</a>
-        <a href="#install">Installation</a>
+        <a href="#apps">Apps</a>
+        <a href="#install">How to install</a>
       </div>
     </nav>
   </header>
@@ -692,10 +740,10 @@
 
       <div class="hero-grid container">
         <div class="hero-copy">
-          <p class="eyebrow">A personal Android project</p>
+          <p class="eyebrow">Built by @Pruthvi141</p>
           <h1 id="hero-title">
-            <span class="headline-line"><span class="headline-piece">A little</span></span>
-            <span class="headline-line"><span class="headline-piece">more <em class="headline-accent">play.</em></span></span>
+            <span class="headline-line"><span class="headline-piece">Your apps.</span></span>
+            <span class="headline-line"><span class="headline-piece">More <em class="headline-accent">play.</em></span></span>
           </h1>
           <p class="hero-description">
             Your favourite video and music apps, made simple for Android.
@@ -723,7 +771,7 @@
             <div class="phone">
               <div class="phone-screen">
                 <div class="phone-camera"></div>
-                <div class="screen-heading"><span>AURALIS / STUDIES</span><span>01 — 02</span></div>
+                <div class="screen-heading"><span>PROFORFREE / PLAY</span><span>01 — 03</span></div>
                 <div class="screen-cover">
                   <svg viewBox="0 0 160 144" fill="none">
                     <circle cx="80" cy="72" r="58" stroke="#526574" stroke-width=".8"/>
@@ -737,8 +785,8 @@
                     <circle cx="80" cy="72" r="5" fill="#1c2a37"/>
                   </svg>
                 </div>
-                <p class="screen-title">Find your frequency.</p>
-                <p class="screen-subtitle">A visual study in sound &amp; motion</p>
+                <p class="screen-title">Play what you love.</p>
+                <p class="screen-subtitle">Video and music on your phone</p>
                 <div class="waveform">
                   <i class="loop" style="--h:13px;--delay:-.1s"></i>
                   <i class="loop" style="--h:22px;--delay:-.6s"></i>
@@ -917,7 +965,7 @@
           <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
           <path d="M12 11v6m0-10v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
-        <p>Auralis is a personal, unofficial project. Not affiliated with or endorsed by Google, YouTube or Spotify.</p>
+        <p>ProForFree is a personal, unofficial project. Not affiliated with or endorsed by Google, YouTube or Spotify.</p>
       </aside>
     </section>
 
@@ -1007,9 +1055,9 @@
         <div>
           <a class="brand" href="#main">
             <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-              <path d="M8 31 20 7l12 24M13 22h14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11 32V8h13a8 8 0 0 1 0 16H11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            Auralis
+            ProForFree
           </a>
           <p class="footer-tagline">Simple video and music apps for Android.</p>
         </div>
@@ -1019,7 +1067,7 @@
       </div>
       <div class="footer-bottom">
         <p>Personal, unofficial project. Not affiliated with or endorsed by Google, YouTube or Spotify.</p>
-        <p>Made for Android</p>
+        <p>Built by @Pruthvi141 · Made for Android</p>
       </div>
     </div>
   </footer>
