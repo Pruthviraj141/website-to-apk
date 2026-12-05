@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090b">
   <meta name="color-scheme" content="dark">
   <title>Auralis — A little more play</title>
-  <meta name="description" content="Auralis is a personal, unofficial collection of lightweight Android WebView apps for video and music. Explore the apps and installation guide.">
+  <meta name="description" content="Auralis is a personal, unofficial collection of lightweight Android WebView apps for video and music. See the apps and installation guide.">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Auralis — A little more play">
@@ -618,6 +618,49 @@
     @media (prefers-reduced-motion: reduce) and (min-width: 700px) {
       .guide-fill { transform: scaleX(1) !important; }
     }
+
+    /* Mobile-first touch and spacing refinements */
+    @media (max-width: 699px) {
+      .container { width: min(100% - 32px, 520px); }
+      .nav { min-height: 68px; }
+      .brand { font-size: 1.1rem; }
+      .motion-button { min-height: 44px; padding-inline: 11px; }
+      .hero-grid { min-height: 0; padding-block: 42px 34px; gap: 16px; }
+      h1 { font-size: clamp(3.1rem, 15vw, 5rem); }
+      .hero-description { max-width: 34ch; margin-top: 18px; font-size: 1rem; }
+      .hero-actions { gap: 10px; margin-top: 24px; }
+      .hero-actions .button { flex: 1 1 145px; min-height: 50px; padding-inline: 12px; }
+      .hero-meta { margin-top: 18px; }
+      .hero-art { min-height: 340px; margin-inline: 0; overflow: hidden; }
+      .phone { transform: rotate(-5deg) scale(.82); }
+      .orbit { width: 285px; height: 285px; }
+      .orbit-two { width: 340px; height: 340px; }
+      .label-top { top: 14px; right: 0; }
+      .label-bottom { left: 0; bottom: 8px; }
+      .floating-label { padding: 10px 12px; }
+      .art-caption { bottom: -4px; font-size: .65rem; }
+      .section { padding-block: 52px; }
+      .section-heading h2, .faq-intro h2 { font-size: clamp(2rem, 9vw, 3rem); }
+      .app-grid { gap: 16px; }
+      .app-card { padding: 22px 18px; }
+      .features { padding-left: 20px; }
+      .card-download .button { width: 100%; min-height: 52px; }
+      .steps { gap: 20px; }
+      .step { gap: 14px; }
+      .step p, .permission-note { font-size: .92rem; }
+      .faq details { padding-block: 17px; }
+      .faq summary { min-height: 44px; display: flex; align-items: center; }
+      .footer-bottom { gap: 10px; }
+    }
+    @media (max-width: 380px) {
+      .nav { gap: 8px; }
+      .motion-button { font-size: .68rem; }
+      .hero-art { min-height: 310px; }
+      .floating-label { font-size: .66rem; }
+    }
+    @media (hover: none) {
+      .button:hover { transform: none; }
+    }
   </style>
 </head>
 
@@ -655,17 +698,16 @@
             <span class="headline-line"><span class="headline-piece">more <em class="headline-accent">play.</em></span></span>
           </h1>
           <p class="hero-description">
-            Your favourite corners of the web, in lightweight native WebView apps.
-            Made for friends, family and everyday listening.
+            Your favourite video and music apps, made simple for Android.
           </p>
           <div class="hero-actions">
             <a class="button" href="#apps">
-              Explore the apps
+              See the apps
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 4v16m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
-            <a class="button button-secondary" href="#install">How to install</a>
+            <a class="button button-secondary" href="#install">Install guide</a>
           </div>
           <div class="hero-meta">
             <span>v1.0 • Android 7.0+</span>
@@ -744,9 +786,9 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">01 / The collection</p>
-          <h2 id="apps-title">Three ways to tune in.</h2>
+          <h2 id="apps-title">Pick your app.</h2>
         </div>
-        <p>Choose your app. Each opens its respective website inside an Android WebView.</p>
+        <p>Three simple apps for video and music on Android.</p>
       </div>
 
       <div class="app-grid">
@@ -772,10 +814,10 @@
               <h3 id="video-title">Video app</h3>
               <p class="website">Opens <a href="https://www.youtube.com/">youtube.com</a></p>
               <ul class="features">
-                <li>Native bottom miniplayer &amp; swipe-to-minimize</li>
-                <li>Background &amp; screen-off audio playback</li>
-                <li>Auto-landscape fullscreen &amp; Shorts support</li>
-                <li>Built-in ad blocker &amp; lock-screen controls</li>
+                <li>Swipe-up mini-player</li>
+                <li>Play music in the background</li>
+                <li>Full-screen video and Shorts</li>
+                <li>Ad blocker and lock-screen controls</li>
               </ul>
               <div class="card-download">
                 <a class="button download-button" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/YouTube.apk">
@@ -812,10 +854,10 @@
               <h3 id="music-title">Music app</h3>
               <p class="website">Opens <a href="https://open.spotify.com/">open.spotify.com</a></p>
               <ul class="features">
-                <li>Background &amp; screen-off playback</li>
-                <li>Lock-screen Prev / Play-Pause / Next</li>
-                <li>Auto-pause on calls &amp; unplugging headphones</li>
-                <li>Dark theme</li>
+                <li>Play music in the background</li>
+                <li>Lock-screen music controls</li>
+                <li>Pauses when headphones are removed</li>
+                <li>Easy-on-the-eyes dark theme</li>
               </ul>
               <div class="card-download">
                 <a class="button download-button" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/Spotify.apk">
@@ -851,10 +893,10 @@
               <h3 id="ytmusic-title">YT Music</h3>
               <p class="website">Opens <a href="https://music.youtube.com/">music.youtube.com</a></p>
               <ul class="features">
-                <li>Background &amp; screen-off audio playback</li>
-                <li>Lock-screen Prev / Play-Pause / Next</li>
-                <li>Built-in ad blocker &amp; mobile-fit layout</li>
-                <li>Installs alongside official YT Music</li>
+                <li>Play music in the background</li>
+                <li>Lock-screen music controls</li>
+                <li>Ad blocker and phone-friendly layout</li>
+                <li>Works alongside YT Music</li>
               </ul>
               <div class="card-download">
                 <a class="button download-button" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/YTMusic.apk">
@@ -884,9 +926,9 @@
         <div class="section-heading reveal">
           <div>
             <p class="eyebrow">02 / Getting started</p>
-            <h2 id="install-title">Three steps. Then play.</h2>
+            <h2 id="install-title">Install in three steps.</h2>
           </div>
-          <p>Install directly on your Android device. All three apps require Android 7.0 or later.</p>
+          <p>For Android 7.0 and above.</p>
         </div>
 
         <div class="install-guide" id="install-guide">
@@ -896,31 +938,28 @@
               <span class="step-number" aria-hidden="true">01</span>
               <div>
                 <h3>Choose &amp; download</h3>
-                <p>Tap a download button above to save the app’s <strong>.apk</strong> file to your phone.</p>
+                <p>Tap <strong>Download</strong> to save the APK.</p>
               </div>
             </li>
             <li class="step reveal">
               <span class="step-number" aria-hidden="true">02</span>
               <div>
                 <h3>Open the file</h3>
-                <p>Open the downloaded APK from your browser’s downloads or your <strong>Files</strong> app.</p>
+                <p>Open it from Downloads or Files.</p>
               </div>
             </li>
             <li class="step reveal">
               <span class="step-number" aria-hidden="true">03</span>
               <div>
                 <h3>Allow &amp; install</h3>
-                <p>If prompted, open <strong>Settings</strong>, enable <strong>Allow from this source</strong>, return and tap <strong>Install</strong>.</p>
+                <p>If asked, allow installs from this app. Then tap <strong>Install</strong>.</p>
               </div>
             </li>
           </ol>
         </div>
 
         <p class="permission-note reveal">
-          <strong>Why Android asks:</strong> this APK is installed from outside the Play Store,
-          so Android asks you to allow installation from the browser or file manager you use.
-          Only proceed if you trust the source. You can turn this permission off again after installation.
-          The wording can vary by device.
+          <strong>Android tip:</strong> Android may ask you to allow installs from your browser or file app. Only install apps you trust. You can switch this off later.
         </p>
       </div>
     </section>
@@ -929,40 +968,32 @@
       <div class="faq-layout">
         <div class="faq-intro reveal">
           <p class="eyebrow">03 / Good to know</p>
-          <h2 id="faq-title">A few things,<br>before you go.</h2>
-          <p>A small project, with the details out in the open.</p>
+          <h2 id="faq-title">Quick answers.</h2>
+          <p>Good to know before you install.</p>
         </div>
         <div class="faq reveal">
           <details>
             <summary>What do these apps actually open?</summary>
             <div class="faq-answer">
-              <p>The Video app opens youtube.com. The Music app opens open.spotify.com.
-                YT Music opens music.youtube.com. They are lightweight native Android WebView apps, so the underlying content
-                comes from those websites. Website features and sign-in requirements are
-                controlled by the respective services.</p>
+              <p>Video opens YouTube. Music opens Spotify. YT Music opens YouTube Music. These apps show the services’ websites, so their features and sign-in rules apply.</p>
             </div>
           </details>
           <details>
             <summary>Are these official apps?</summary>
             <div class="faq-answer">
-              <p>No. These are personal, unofficial apps made for friends and family.
-                Auralis is not affiliated with or endorsed by Google, YouTube or Spotify.</p>
+              <p>No. These are unofficial personal projects and are not endorsed by Google, YouTube or Spotify.</p>
             </div>
           </details>
           <details>
             <summary>Why do I need “Allow from this source”?</summary>
             <div class="faq-answer">
-              <p>You are installing an APK from outside the Play Store. Android requires
-                permission for the browser or file manager opening the installer.
-                Grant it only if you trust the source. This permission does not certify
-                the APK’s safety, and you can disable it after installation.</p>
+              <p>Android asks because the APK is from outside the Play Store. Allow it only if you trust the app source. You can switch off this permission later.</p>
             </div>
           </details>
           <details>
             <summary>Which version is available?</summary>
             <div class="faq-answer">
-              <p>Both apps are v1.0 • Android 7.0+. The release page linked below contains
-                the download files for this release.</p>
+              <p>All three apps are v1.0 and support Android 7.0+. See the release page for downloads.</p>
             </div>
           </details>
         </div>
@@ -980,7 +1011,7 @@
             </svg>
             Auralis
           </a>
-          <p class="footer-tagline">A little project. A little more play.</p>
+          <p class="footer-tagline">Simple video and music apps for Android.</p>
         </div>
         <a class="release-link" href="https://github.com/Pruthviraj141/website-to-apk/releases/tag/v1.0">
           View Release v1.0 <span aria-hidden="true">↗</span>
@@ -988,7 +1019,7 @@
       </div>
       <div class="footer-bottom">
         <p>Personal, unofficial project. Not affiliated with or endorsed by Google, YouTube or Spotify.</p>
-        <p>Hosted free on GitHub Pages</p>
+        <p>Made for Android</p>
       </div>
     </div>
   </footer>
