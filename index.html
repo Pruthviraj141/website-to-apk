@@ -1021,18 +1021,18 @@
       .app-shell.is-visible .large-wave i { animation: meter .53s var(--delay) ease-in-out 5 alternate; }
       .app-shell.is-visible .record-glyph { animation: record-in 1.45s var(--out) backwards; }
       /* Ambient loops keep the artwork alive while the page is idle. */
-      .phone-float { animation: phone-in 1.09s .11s var(--out) both, phone-idle 7.5s ease-in-out 1.3s infinite; }
-      .label-top { animation: label-top-in .88s .36s var(--out) both, label-hover 6.5s ease-in-out 1.25s infinite; }
-      .label-bottom { animation: label-bottom-in .9s .47s var(--out) both, label-hover 7.2s ease-in-out 1.4s infinite reverse; }
-      .hero .orbit { animation: appear .94s .13s var(--out) both, orbit-breathe 12s ease-in-out 1s infinite; }
+      .phone-float { animation: phone-in 1.09s .11s var(--out) both, phone-idle 5.8s ease-in-out 1.3s infinite; }
+      .label-top { animation: label-top-in .88s .36s var(--out) both, label-hover 5.2s ease-in-out 1.25s infinite; }
+      .label-bottom { animation: label-bottom-in .9s .47s var(--out) both, label-hover 5.8s ease-in-out 1.4s infinite reverse; }
+      .hero .orbit { animation: appear .94s .13s var(--out) both, orbit-breathe 8s ease-in-out 1s infinite; }
       .hero .record { animation: turn 3.45s .32s var(--out) 1 both; }
-      .hero .screen-cover .record { animation: record-scrub 24s linear 3.8s infinite; }
-      .hero-art .orbit-dot { animation: orbit-spin 16s linear infinite; }
-      .hero .waveform i { animation: meter-idle 2.1s var(--delay) ease-in-out 3.9s infinite alternate; }
-      .app-shell.is-visible .video-glyph { animation: video-in .85s var(--out) backwards, art-hover 8s ease-in-out .9s infinite; }
-      .app-shell.is-visible .large-wave i { animation: meter-idle 2.1s var(--delay) ease-in-out infinite alternate; }
+      .hero .screen-cover .record { animation: record-scrub 16s linear 3.8s infinite; }
+      .hero-art .orbit-dot { animation: orbit-spin 10s linear infinite; }
+      .hero .waveform i { animation: meter-idle 1.55s var(--delay) ease-in-out 3.9s infinite alternate; }
+      .app-shell.is-visible .video-glyph { animation: video-in .85s var(--out) backwards, art-hover 5.8s ease-in-out .9s infinite; }
+      .app-shell.is-visible .large-wave i { animation: meter-idle 1.45s var(--delay) ease-in-out infinite alternate; }
       .app-shell.is-visible .record-glyph { animation: record-in 1.45s var(--out) backwards; }
-      .app-shell.is-visible .record-glyph::before { animation: record-idle 20s linear 2s infinite; }
+      .app-shell.is-visible .record-glyph::before { animation: record-idle 14s linear 2s infinite; }
       @media (max-width: 760px) {
         .app-shell:nth-child(n), .step:nth-child(n) { --stagger: 0s; }
       }
@@ -1080,15 +1080,17 @@
         animation-timeline: auto !important;
         animation-range: normal !important;
       }
-      .depth-back { animation: depth-back-idle 13s ease-in-out infinite alternate !important; }
-      .depth-device { animation: depth-device-idle 9s ease-in-out infinite alternate !important; }
-      .depth-top { animation: depth-top-idle 8s ease-in-out infinite alternate !important; }
-      .depth-bottom { animation: depth-bottom-idle 7.5s ease-in-out infinite alternate !important; }
-      .card-orbits { animation: card-orbit-idle 10s ease-in-out infinite alternate !important; }
-      .art-object { animation: art-object-idle 6.5s ease-in-out infinite alternate !important; }
-      .hero .screen-cover .record { animation: record-idle 24s linear infinite !important; }
-      .media-scrub::after { animation: media-idle 5s ease-in-out infinite alternate !important; }
-      .music-card .app-art .large-wave i { animation: meter-idle 2.1s var(--delay) ease-in-out infinite alternate !important; }
+      .depth-back { animation: depth-back-idle 9s ease-in-out infinite alternate !important; }
+      .depth-device { animation: depth-device-idle 6.8s ease-in-out infinite alternate !important; }
+      .depth-top { animation: depth-top-idle 5.8s ease-in-out infinite alternate !important; }
+      .depth-bottom { animation: depth-bottom-idle 5.5s ease-in-out infinite alternate !important; }
+      .card-orbits { animation: card-orbit-idle 7.5s ease-in-out infinite alternate !important; }
+      .art-object { animation: art-object-idle 4.8s ease-in-out infinite alternate !important; }
+      .hero .screen-cover .record { animation: record-idle 16s linear infinite !important; }
+      .media-scrub::after { animation: media-idle 3.2s ease-in-out infinite alternate !important; }
+      .music-card .app-art .large-wave i { animation: meter-idle 1.45s var(--delay) ease-in-out infinite alternate !important; }
+      .hero-art::before { animation: glow-pulse 5.5s ease-in-out infinite alternate !important; }
+      .art-star { animation: star-pulse 2.8s ease-in-out infinite alternate !important; }
     }
     @keyframes depth-back-idle { from { translate: -5px 3px; rotate: -1deg; } to { translate: 5px -4px; rotate: 1deg; } }
     @keyframes depth-device-idle { from { translate: -2px 3px; } to { translate: 2px -5px; } }
@@ -1097,6 +1099,8 @@
     @keyframes card-orbit-idle { from { rotate: -2deg; scale: .99; } to { rotate: 2deg; scale: 1.02; } }
     @keyframes art-object-idle { from { translate: -2px 3px; rotate: -1deg; } to { translate: 2px -4px; rotate: 1deg; } }
     @keyframes media-idle { from { transform: scaleX(.24); opacity: .55; } to { transform: scaleX(.92); opacity: 1; } }
+    @keyframes glow-pulse { from { opacity: .52; scale: .97; } to { opacity: .9; scale: 1.04; } }
+    @keyframes star-pulse { from { opacity: .28; scale: .72; } to { opacity: 1; scale: 1.12; } }
     .reveal:focus-within { animation: none; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
