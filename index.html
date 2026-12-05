@@ -1068,6 +1068,35 @@
     @keyframes meter-idle { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
     @keyframes art-hover { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
     @keyframes orbit-spin { to { transform: rotate(337deg) scaleY(.83); } }
+
+    /* Artwork runs on its own clock. Scrolling never starts or stops these loops. */
+    @media (prefers-reduced-motion: no-preference) {
+      .depth-layer,
+      .card-orbits,
+      .art-object,
+      .hero .screen-cover .record,
+      .media-scrub::after,
+      .music-card .app-art .large-wave i {
+        animation-timeline: auto !important;
+        animation-range: normal !important;
+      }
+      .depth-back { animation: depth-back-idle 13s ease-in-out infinite alternate !important; }
+      .depth-device { animation: depth-device-idle 9s ease-in-out infinite alternate !important; }
+      .depth-top { animation: depth-top-idle 8s ease-in-out infinite alternate !important; }
+      .depth-bottom { animation: depth-bottom-idle 7.5s ease-in-out infinite alternate !important; }
+      .card-orbits { animation: card-orbit-idle 10s ease-in-out infinite alternate !important; }
+      .art-object { animation: art-object-idle 6.5s ease-in-out infinite alternate !important; }
+      .hero .screen-cover .record { animation: record-idle 24s linear infinite !important; }
+      .media-scrub::after { animation: media-idle 5s ease-in-out infinite alternate !important; }
+      .music-card .app-art .large-wave i { animation: meter-idle 2.1s var(--delay) ease-in-out infinite alternate !important; }
+    }
+    @keyframes depth-back-idle { from { translate: -5px 3px; rotate: -1deg; } to { translate: 5px -4px; rotate: 1deg; } }
+    @keyframes depth-device-idle { from { translate: -2px 3px; } to { translate: 2px -5px; } }
+    @keyframes depth-top-idle { from { translate: 3px 3px; } to { translate: -3px -4px; } }
+    @keyframes depth-bottom-idle { from { translate: -3px 2px; } to { translate: 3px -3px; } }
+    @keyframes card-orbit-idle { from { rotate: -2deg; scale: .99; } to { rotate: 2deg; scale: 1.02; } }
+    @keyframes art-object-idle { from { translate: -2px 3px; rotate: -1deg; } to { translate: 2px -4px; rotate: 1deg; } }
+    @keyframes media-idle { from { transform: scaleX(.24); opacity: .55; } to { transform: scaleX(.92); opacity: 1; } }
     .reveal:focus-within { animation: none; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
@@ -1592,13 +1621,10 @@
       if (!("IntersectionObserver" in window)) return;
 
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-      const nativeDepth = CSS.supports("animation-timeline: view()") &&
-        CSS.supports("animation-range: cover 6% cover 93%");
       const guide = document.querySelector(".install-guide");
       const steps = [...guide.querySelectorAll(".step")];
       const navigation = [...document.querySelectorAll(".nav-links a")];
       const activeSections = new Set();
-      const visibleDepth = new Set();
       let guideInView = false;
       let frame = 0;
 
@@ -1636,26 +1662,6 @@
         const viewportHeight = innerHeight;
         const reduce = reduceMotion.matches;
         const guideBounds = guideInView && !reduce ? guide.getBoundingClientRect() : null;
-        const depthPositions = [];
-
-        // Older engines share one passive, viewport-gated scroll frame.
-        // Measure all active scenes before applying any transforms.
-        if (!reduce) {
-          for (const scene of visibleDepth) {
-            const { top, height } = scene.getBoundingClientRect();
-            const progress = (viewportHeight - top) / (viewportHeight + height);
-            const hero = scene.classList.contains("hero-art");
-            const start = hero ? .13 : .06;
-            const range = hero ? .75 : .87;
-            depthPositions.push([scene, clamp((progress - start) / range) * 2 - 1]);
-          }
-        }
-
-        for (const [scene, drift] of depthPositions) {
-          scene.style.setProperty("--drift", drift.toFixed(4));
-          if (!scene.hasAttribute("data-depth-live")) scene.setAttribute("data-depth-live", "");
-        }
-
         if (guideBounds || reduce) {
           const progress = reduce ? 1 : clamp(
             (viewportHeight * .88 - guideBounds.top) / Math.max(140, guideBounds.height * .81)
@@ -1671,18 +1677,6 @@
         if (!frame) frame = requestAnimationFrame(paint);
       }
 
-      if (!nativeDepth) {
-        const depthVisibility = new IntersectionObserver(entries => {
-          for (const { target, isIntersecting } of entries) {
-            if (isIntersecting) visibleDepth.add(target);
-            else visibleDepth.delete(target);
-          }
-          if (visibleDepth.size && !reduceMotion.matches) schedule();
-        }, { rootMargin: "45px 0px" });
-
-        document.querySelectorAll(".hero-art, .app-art").forEach(scene => depthVisibility.observe(scene));
-      }
-
       const guideVisibility = new IntersectionObserver(([entry]) => {
         guideInView = entry.isIntersecting;
         if (guideInView) schedule();
@@ -1690,7 +1684,7 @@
 
       guideVisibility.observe(guide);
       addEventListener("scroll", () => {
-        if ((guideInView || visibleDepth.size) && !reduceMotion.matches) schedule();
+        if (guideInView && !reduceMotion.matches) schedule();
       }, { passive: true });
       addEventListener("resize", schedule, { passive: true });
       if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", schedule);
