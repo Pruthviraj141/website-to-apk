@@ -1252,14 +1252,58 @@
     }
     /* The sleeve colours repeat on the app index, artwork and download controls. */
     .hero { background: #101013; }
+    body { background: #080808; }
+    .site-header { background: #0a0a0b; border-bottom-color: #252527; }
+    .hero { background: #0b0b0c; box-shadow: inset 0 0 0 1px #27272a, 0 24px 70px #00000080; }
     .install-section { background: #101012; }
-    .app-card { --card-art: #341512; --card-ink: #ffcab6; --card-pin: #ff8e70; --card-button: #ffab8e; }
+    .install-section, .site-footer { background-color: #0b0b0c; }
+    .app-card { --card-art: #26100f; --card-ink: #ffcab6; --card-pin: #ff8e70; --card-button: #ffab8e; background: #111113; border-color: #2c2c30; }
     .music-card { --card-art: #10281e; --card-ink: #baf9ca; --card-pin: #56de8b; --card-button: #7be7a1; }
     .ytmusic-card { --card-art: #351121; --card-ink: #ffc4da; --card-pin: #ff6497; --card-button: #ff92b5; }
     .video-glyph { color: #310f0c; background: #ff8e70; }
     .large-wave i { --bar-color: #6ee79b; }
     .record-glyph::before { background: radial-gradient(circle, #171018 0 13%, #ff83ab 16% 59%, #ffc1d7 61%); }
     .media-scrub::after { background: var(--card-pin); }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .22;
+      background: linear-gradient(112deg, transparent 18%, #ffffff08 42%, transparent 61%);
+      background-size: 220% 100%;
+    }
+    .app-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      border-radius: inherit;
+      border: 1px solid var(--card-pin);
+      opacity: .12;
+    }
+    .app-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(112deg, transparent 30%, #ffffff18 48%, transparent 66%);
+      background-size: 220% 100%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero::after { animation: matte-sweep 8s ease-in-out infinite; }
+      .app-card { animation: card-breathe 6s ease-in-out infinite; }
+      .app-card:nth-child(2) { animation-delay: -2s; }
+      .app-card:nth-child(3) { animation-delay: -4s; }
+      .app-card::before { animation: accent-breathe 3.6s ease-in-out infinite; }
+      .app-art::after { animation: art-sheen 5.5s ease-in-out infinite; }
+      .music-card .app-art::after { animation-delay: -1.8s; }
+      .ytmusic-card .app-art::after { animation-delay: -3.6s; }
+    }
+    @keyframes matte-sweep { 0%, 100% { background-position: 180% 0; opacity: .08; } 48% { background-position: -20% 0; opacity: .24; } }
+    @keyframes card-breathe { 0%, 100% { box-shadow: 0 7px 21px #00000038; } 50% { box-shadow: 0 14px 34px #00000066; } }
+    @keyframes accent-breathe { 0%, 100% { opacity: .08; } 50% { opacity: .3; } }
+    @keyframes art-sheen { 0%, 35% { background-position: 180% 0; opacity: 0; } 58%, 78% { background-position: -20% 0; opacity: .8; } 100% { background-position: -20% 0; opacity: 0; } }
     .section { scroll-margin-top: 0; }
     .app-index { display: none; }
     @media (max-width: 760px) {
