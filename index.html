@@ -414,6 +414,9 @@
     }
     .music-card { --accent: var(--ice); }
     .music-card::after { background: radial-gradient(circle, rgba(178,222,238,.1), transparent 70%); }
+    .ytmusic-card { --accent: #ff4d6d; }
+    .ytmusic-card::after { background: radial-gradient(circle, rgba(255,77,109,.12), transparent 70%); }
+    .ytmusic-card .download-button { background: #ef4444; color: #fff; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .version {
       display: inline-flex;
@@ -555,7 +558,7 @@
       .waveform { height: 48px; }
       .label-top { right: -8px; }
       .label-bottom { left: -18px; bottom: 35px; }
-      .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .app-grid { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
       .app-card { padding: 32px; }
       .section-heading { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 40px; }
       .section-heading > p { max-width: 310px; }
@@ -666,7 +669,7 @@
           </div>
           <div class="hero-meta">
             <span>v1.0 • Android 7.0+</span>
-            <span>Two WebView apps</span>
+            <span>Three WebView apps</span>
           </div>
         </div>
 
@@ -741,7 +744,7 @@
       <div class="section-heading reveal">
         <div>
           <p class="eyebrow">01 / The collection</p>
-          <h2 id="apps-title">Two ways to tune in.</h2>
+          <h2 id="apps-title">Three ways to tune in.</h2>
         </div>
         <p>Choose your app. Each opens its respective website inside an Android WebView.</p>
       </div>
@@ -826,6 +829,45 @@
             </div>
           </article>
         </div>
+
+        <div class="app-shell reveal">
+          <article class="app-card ytmusic-card" aria-labelledby="ytmusic-title" data-tilt data-scene>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="card-index">03 / YT MUSIC</span>
+                <span class="version">v1.0 • Android 7.0+</span>
+              </div>
+              <div class="app-art" aria-hidden="true">
+                <svg class="play-art" viewBox="0 0 140 140" fill="none">
+                  <circle class="play-ring loop" cx="70" cy="70" r="47" stroke="#ff4d6d" stroke-width=".8"/>
+                  <circle class="play-ring play-ring-two loop" cx="70" cy="70" r="47" stroke="#ff4d6d" stroke-width=".8"/>
+                  <g class="cover-disc loop" style="transform-origin:70px 70px">
+                    <circle cx="70" cy="70" r="34" fill="#1f1218" stroke="#ff4d6d" stroke-opacity=".65" stroke-width="1.5"/>
+                    <circle cx="70" cy="70" r="22" stroke="#ff4d6d" stroke-opacity=".35" stroke-width="1"/>
+                    <path d="m64 58 18 12-18 12V58Z" fill="#ff4d6d"/>
+                  </g>
+                </svg>
+              </div>
+              <h3 id="ytmusic-title">YT Music</h3>
+              <p class="website">Opens <a href="https://music.youtube.com/">music.youtube.com</a></p>
+              <ul class="features">
+                <li>Background &amp; screen-off audio playback</li>
+                <li>Lock-screen Prev / Play-Pause / Next</li>
+                <li>Built-in ad blocker &amp; mobile-fit layout</li>
+                <li>Installs alongside official YT Music</li>
+              </ul>
+              <div class="card-download">
+                <a class="button download-button" href="https://github.com/Pruthviraj141/website-to-apk/releases/download/v1.0/YTMusic.apk">
+                  Download YT Music
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <p class="file-note">YTMusic.apk · hosted on GitHub Releases</p>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
 
       <aside class="project-note reveal" aria-label="Affiliation notice">
@@ -844,7 +886,7 @@
             <p class="eyebrow">02 / Getting started</p>
             <h2 id="install-title">Three steps. Then play.</h2>
           </div>
-          <p>Install directly on your Android device. Both apps require Android 7.0 or later.</p>
+          <p>Install directly on your Android device. All three apps require Android 7.0 or later.</p>
         </div>
 
         <div class="install-guide" id="install-guide">
@@ -895,7 +937,7 @@
             <summary>What do these apps actually open?</summary>
             <div class="faq-answer">
               <p>The Video app opens youtube.com. The Music app opens open.spotify.com.
-                They are lightweight native Android WebView apps, so the underlying content
+                YT Music opens music.youtube.com. They are lightweight native Android WebView apps, so the underlying content
                 comes from those websites. Website features and sign-in requirements are
                 controlled by the respective services.</p>
             </div>
