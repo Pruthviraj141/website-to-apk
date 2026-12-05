@@ -1027,9 +1027,10 @@
       .hero .orbit { animation: appear .94s .13s var(--out) both, orbit-breathe 12s ease-in-out 1s infinite; }
       .hero .record { animation: turn 3.45s .32s var(--out) 1 both; }
       .hero .screen-cover .record { animation: record-scrub 24s linear 3.8s infinite; }
-      .hero .waveform i { animation: meter .64s var(--delay) ease-in-out 5 alternate, meter-idle 2.8s var(--delay) ease-in-out 3.9s infinite alternate; }
+      .hero-art .orbit-dot { animation: orbit-spin 16s linear infinite; }
+      .hero .waveform i { animation: meter-idle 2.1s var(--delay) ease-in-out 3.9s infinite alternate; }
       .app-shell.is-visible .video-glyph { animation: video-in .85s var(--out) backwards, art-hover 8s ease-in-out .9s infinite; }
-      .app-shell.is-visible .large-wave i { animation: meter .53s var(--delay) ease-in-out 5 alternate, meter-idle 1.9s var(--delay) ease-in-out 3.2s infinite alternate; }
+      .app-shell.is-visible .large-wave i { animation: meter-idle 2.1s var(--delay) ease-in-out infinite alternate; }
       .app-shell.is-visible .record-glyph { animation: record-in 1.45s var(--out) backwards; }
       .app-shell.is-visible .record-glyph::before { animation: record-idle 20s linear 2s infinite; }
       @media (max-width: 760px) {
@@ -1064,8 +1065,9 @@
     @keyframes label-hover { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
     @keyframes orbit-breathe { 0%,100% { scale: 1; opacity: .72; } 50% { scale: 1.025; opacity: 1; } }
     @keyframes record-idle { to { rotate: 360deg; } }
-    @keyframes meter-idle { from { transform: scaleY(.62); } to { transform: scaleY(1); } }
+    @keyframes meter-idle { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
     @keyframes art-hover { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+    @keyframes orbit-spin { to { transform: rotate(337deg) scaleY(.83); } }
     .reveal:focus-within { animation: none; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
