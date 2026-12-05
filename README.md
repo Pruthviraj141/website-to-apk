@@ -15,6 +15,7 @@ Lightweight, reusable Website-to-APK generator using native Android `WebView` an
 | --- | --- |
 | `main` | Clean, reusable Website-to-APK base |
 | `youtube` | YouTube wrapper with native bottom miniplayer, swipe-down/up/dismiss gestures, Shorts support, auto-landscape fullscreen, `MediaSession` controls, and ad blocker |
+| `ytmusic` | YT Music (`music.youtube.com`) single-WebView SPA wrapper with `WindowInsetsCompat` alignment, ad blocker, background/screen-off playback, and `MediaSession` lock-screen controls |
 | `spotify` | Spotify wrapper with `MediaSession` lock-screen controls (Prev/Play-Pause/Next), headphone auto-pause, dark theme, and ad blocker |
 | `gh-pages` | Static HTML download page hosted on GitHub Pages |
 

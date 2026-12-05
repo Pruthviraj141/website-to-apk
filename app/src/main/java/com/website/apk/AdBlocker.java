@@ -140,135 +140,44 @@ public final class AdBlocker {
             "var s=document.createElement('style');" +
             "s.textContent='" +
             ".video-ads,.vast-container,.ad-overlay,.ytp-ad-module,.ytp-ad-overlay-container," +
-            "ytm-promoted-sparkles-web-renderer,ytm-promoted-video-renderer,ytm-companion-slot-renderer," +
-            "ytm-ad-slot-renderer,ytm-banner-promo-renderer,ytm-statement-banner-renderer,ytm-mealbar-promo-renderer," +
-            "ytm-app-promo-banner-renderer,.open-app-button," +
-            "ytd-ad-slot-renderer,ytd-promoted-sparkles-web-renderer,#player-ads," +
+            "ytmusic-mealbar-promo-renderer,ytmusic-statement-banner-renderer,ytmusic-banner-promo-renderer," +
+            "ytm-promoted-sparkles-web-renderer,ytm-ad-slot-renderer,ytm-mealbar-promo-renderer," +
+            "ytm-app-promo-banner-renderer,.open-app-button,#player-ads," +
             "ins.adsbygoogle,[id^=\"google_ads_\"],a[href*=\"/aclk\"]," +
             "iframe[src*=\"doubleclick\"],iframe[src*=\"googlesyndication\"]" +
             "{display:none!important;visibility:hidden!important;height:0!important;pointer-events:none!important;}';" +
             "(document.head||document.documentElement).appendChild(s);" +
-            "function skipVideoAd(){" +
+            "function skipMediaAd(){" +
             "var player=document.querySelector('#movie_player,.html5-video-player');" +
             "if(player&&(player.classList.contains('ad-showing')||player.classList.contains('ad-interrupting'))){" +
             "var sk=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.skip-ad,[class*=\"skipAd\"]');" +
             "if(sk){sk.click();}" +
-            "var v=player.querySelector('video');" +
-            "if(v){v.muted=true;if(isFinite(v.duration)&&v.duration>0){v.currentTime=v.duration;}else{v.playbackRate=16;}}" +
+            "var m=player.querySelector('video,audio');" +
+            "if(m){m.muted=true;if(isFinite(m.duration)&&m.duration>0){m.currentTime=m.duration;}else{m.playbackRate=16;}}" +
             "}" +
             "}" +
             "function cleanAds(){" +
-            "var rm=document.querySelectorAll('ytm-promoted-sparkles-web-renderer,ytm-promoted-video-renderer,ytm-companion-slot-renderer,ytm-ad-slot-renderer,ytm-banner-promo-renderer,ytm-statement-banner-renderer,ytm-mealbar-promo-renderer,.video-ads,.vast-container,.ad-overlay,ins.adsbygoogle');" +
+            "var rm=document.querySelectorAll('ytmusic-mealbar-promo-renderer,ytmusic-statement-banner-renderer,ytmusic-banner-promo-renderer,ytm-mealbar-promo-renderer,.video-ads,.vast-container,.ad-overlay,ins.adsbygoogle');" +
             "for(var i=0;i<rm.length;i++){rm[i].remove();}" +
-            "skipVideoAd();" +
+            "skipMediaAd();" +
             "}" +
             "cleanAds();" +
             "var adTimer=null;" +
             "var obs=new MutationObserver(function(){" +
-            "skipVideoAd();" +
+            "skipMediaAd();" +
             "if(adTimer)return;" +
             "adTimer=setTimeout(function(){adTimer=null;cleanAds();},250);" +
             "});" +
             "if(document.body||document.documentElement){obs.observe(document.body||document.documentElement,{childList:true,subtree:true});}" +
             "})();";
 
-    private static final String FEED_INTERCEPT_JS =
+    private static final String YTMUSIC_UX_JS =
             "(function(){" +
-            "if(window.__ytFeedInterceptActive)return;" +
-            "window.__ytFeedInterceptActive=true;" +
-            "var fs=document.createElement('style');" +
-            "fs.textContent='::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer video,reel-video-renderer video{opacity:1!important;visibility:visible!important;}';" +
-            "(document.head||document.documentElement).appendChild(fs);" +
-            "function notifyPath(){if(window.AndroidNavBridge&&window.AndroidNavBridge.onPathChanged){window.AndroidNavBridge.onPathChanged(location.pathname.indexOf('/shorts')===0);}}" +
-            "notifyPath();" +
-            "window.addEventListener('popstate',notifyPath);" +
-            "document.addEventListener('yt-navigate-finish',notifyPath);" +
-            "document.addEventListener('play',function(e){" +
-            "if(location.pathname.indexOf('/shorts')!==0)return;" +
-            "var active=e.target;" +
-            "if(!active||active.tagName!=='VIDEO')return;" +
-            "var all=document.querySelectorAll('video');" +
-            "for(var i=0;i<all.length;i++){" +
-            "if(all[i]!==active){" +
-            "try{all[i].pause();all[i].removeAttribute('src');all[i].load();}catch(err){}" +
-            "}" +
-            "}" +
-            "active.style.opacity='1';active.style.visibility='visible';" +
-            "try{var prev=active.style.display;active.style.display='none';void active.offsetHeight;active.style.display=prev||'block';}catch(err){}" +
-            "var r=active.closest?active.closest('ytm-reel-video-renderer,reel-video-renderer'):null;" +
-            "if(r){var ov=r.querySelectorAll('.ytp-cued-thumbnail-overlay,.player-thumbnail-overlay');for(var j=0;j<ov.length;j++){ov[j].style.display='none';}}" +
-            "},true);" +
-            "function handleWatchUrl(url){" +
-            "if(!url||!window.AndroidNavBridge)return false;" +
-            "try{" +
-            "var u=new URL(url,location.origin);" +
-            "if(u.pathname.indexOf('/watch')===0){" +
-            "window.AndroidNavBridge.openVideo(u.href);" +
-            "return true;" +
-            "}" +
-            "if(u.pathname.indexOf('/shorts')===0&&window.AndroidNavBridge.onOpenShorts){" +
-            "window.AndroidNavBridge.onOpenShorts();" +
-            "}" +
-            "}catch(e){}" +
-            "return false;" +
-            "}" +
-            "document.addEventListener('click',function(e){" +
-            "var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;" +
-            "if(a&&handleWatchUrl(a.href)){" +
-            "e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();" +
-            "}" +
-            "},true);" +
-            "try{" +
-            "var origPush=history.pushState.bind(history);" +
-            "history.pushState=function(state,title,url){" +
-            "if(url&&handleWatchUrl(String(url)))return;" +
-            "var r=origPush(state,title,url);" +
-            "notifyPath();" +
-            "return r;" +
-            "};" +
-            "}catch(e){}" +
-            "})();";
-
-    private static final String PLAYER_UX_JS =
-            "(function(){" +
-            "if(window.__ytPlayerUxActive)return;" +
-            "window.__ytPlayerUxActive=true;" +
-            "var uxStyle=document.createElement('style');" +
-            "uxStyle.textContent='::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-mobile-topbar-renderer{display:none!important;}';" +
-            "(document.head||document.documentElement).appendChild(uxStyle);" +
-            "var pinchStart=0;" +
-            "document.addEventListener('touchstart',function(e){" +
-            "if(e.touches.length===2){" +
-            "pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);" +
-            "}" +
-            "},{passive:true});" +
-            "document.addEventListener('touchmove',function(e){" +
-            "if(e.touches.length===2&&pinchStart>0){" +
-            "var dist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);" +
-            "var v=document.querySelector('#movie_player video,video');" +
-            "if(v){" +
-            "if(dist-pinchStart>40){v.style.objectFit='cover';pinchStart=dist;}" +
-            "else if(pinchStart-dist>40){v.style.objectFit='contain';pinchStart=dist;}" +
-            "}" +
-            "}" +
-            "},{passive:true});" +
-            "var lastTap=0;" +
-            "document.addEventListener('touchend',function(e){" +
-            "if(!e.changedTouches.length)return;" +
-            "var p=e.target&&e.target.closest?e.target.closest('#movie_player,.html5-video-player'):null;" +
-            "if(!p)return;" +
-            "var now=Date.now();" +
-            "if(now-lastTap<280){" +
-            "var v=p.querySelector('video');" +
-            "if(v&&isFinite(v.duration)){" +
-            "var rect=p.getBoundingClientRect();" +
-            "var x=e.changedTouches[0].clientX-rect.left;" +
-            "if(x<rect.width*0.35){v.currentTime=Math.max(0,v.currentTime-10);}" +
-            "else if(x>rect.width*0.65){v.currentTime=Math.min(v.duration,v.currentTime+10);}" +
-            "}" +
-            "lastTap=0;" +
-            "}else{lastTap=now;}" +
-            "},{passive:true});" +
+            "if(window.__ytMusicUxActive)return;" +
+            "window.__ytMusicUxActive=true;" +
+            "var s=document.createElement('style');" +
+            "s.textContent='::-webkit-scrollbar{display:none;}body,ytmusic-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}';" +
+            "(document.head||document.documentElement).appendChild(s);" +
             "})();";
 
     private static final String BACKGROUND_PLAYBACK_JS =
@@ -280,13 +189,6 @@ public final class AdBlocker {
             "Object.defineProperty(document,'visibilityState',{get:function(){return 'visible';},configurable:true});" +
             "document.hasFocus=function(){return true;};" +
             "}catch(e){}" +
-            "try{" +
-            "var origPause=HTMLMediaElement.prototype.pause;" +
-            "HTMLMediaElement.prototype.pause=function(){" +
-            "if(window.__preventAutoPause&&!window.__allowUserPause){return;}" +
-            "return origPause.apply(this,arguments);" +
-            "};" +
-            "}catch(e){}" +
             "var origAdd=document.addEventListener.bind(document);" +
             "document.addEventListener=function(type,fn,opts){" +
             "if(type==='visibilitychange'||type==='webkitvisibilitychange')return;" +
@@ -296,25 +198,31 @@ public final class AdBlocker {
             "var lastSig='';" +
             "function syncState(){" +
             "if(!window.AndroidMediaBridge)return;" +
-            "var title='',artist='',playing=false,watching=location.pathname.indexOf('/watch')===0;" +
+            "var title='',artist='',playing=false;" +
             "try{" +
             "if(navigator.mediaSession&&navigator.mediaSession.metadata){" +
             "title=navigator.mediaSession.metadata.title||'';" +
             "artist=navigator.mediaSession.metadata.artist||'';" +
             "}" +
             "if(!title){" +
-            "var tEl=document.querySelector('h2.slim-video-information-title,ytm-slim-video-information-renderer .slim-video-information-title');" +
-            "var aEl=document.querySelector('.slim-owner-icon-and-title .ytm-badge-and-byline-item-byline,ytm-slim-owner-renderer h3');" +
+            "var tEl=document.querySelector('ytmusic-player-bar .title,ytmusic-player-bar yt-formatted-string.title');" +
+            "var aEl=document.querySelector('ytmusic-player-bar .byline,ytmusic-player-bar .subtitle');" +
             "if(tEl)title=tEl.textContent.trim();" +
             "if(aEl)artist=aEl.textContent.trim();" +
             "}" +
-            "var v=document.querySelector('video');" +
-            "if(v){playing=!v.paused&&!v.ended;}" +
+            "var pb=document.querySelector('#play-pause-button');" +
+            "if(pb){" +
+            "var lbl=(pb.getAttribute('aria-label')||pb.getAttribute('title')||'').toLowerCase();" +
+            "playing=lbl.indexOf('pause')!==-1;" +
+            "}else{" +
+            "var m=document.querySelector('video,audio');" +
+            "if(m)playing=!m.paused&&!m.ended;" +
+            "}" +
             "}catch(e){}" +
-            "var sig=title+'|'+artist+'|'+playing+'|'+watching;" +
+            "var sig=title+'|'+artist+'|'+playing;" +
             "if(sig!==lastSig){" +
             "lastSig=sig;" +
-            "window.AndroidMediaBridge.updatePlaybackState(title,artist,playing,watching);" +
+            "window.AndroidMediaBridge.updatePlaybackState(title,artist,playing);" +
             "}" +
             "}" +
             "document.addEventListener('play',syncState,true);" +
@@ -378,15 +286,9 @@ public final class AdBlocker {
         }
     }
 
-    public static void injectFeedUx(WebView webView) {
+    public static void injectYtMusicUx(WebView webView) {
         if (webView != null) {
-            webView.evaluateJavascript(FEED_INTERCEPT_JS, null);
-        }
-    }
-
-    public static void injectPlayerUx(WebView webView) {
-        if (webView != null) {
-            webView.evaluateJavascript(PLAYER_UX_JS, null);
+            webView.evaluateJavascript(YTMUSIC_UX_JS, null);
         }
     }
 
