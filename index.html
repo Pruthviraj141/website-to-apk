@@ -1021,15 +1021,17 @@
       .app-shell.is-visible .large-wave i { animation: meter .53s var(--delay) ease-in-out 5 alternate; }
       .app-shell.is-visible .record-glyph { animation: record-in 1.45s var(--out) backwards; }
       /* Ambient loops keep the artwork alive while the page is idle. */
-      .phone-float { animation: phone-idle 7.5s ease-in-out .9s infinite; }
+      .phone-float { animation: phone-in 1.09s .11s var(--out) both, phone-idle 7.5s ease-in-out 1.3s infinite; }
       .label-top { animation: label-top-in .88s .36s var(--out) both, label-hover 6.5s ease-in-out 1.25s infinite; }
       .label-bottom { animation: label-bottom-in .9s .47s var(--out) both, label-hover 7.2s ease-in-out 1.4s infinite reverse; }
       .hero .orbit { animation: appear .94s .13s var(--out) both, orbit-breathe 12s ease-in-out 1s infinite; }
-      .hero .record { animation: turn 3.45s .32s var(--out) 1 both, record-idle 18s linear 3.8s infinite; }
-      .hero .waveform i { animation: meter .64s var(--delay) ease-in-out 5 alternate, meter-idle 1.8s var(--delay) ease-in-out 3.9s infinite alternate; }
+      .hero .record { animation: turn 3.45s .32s var(--out) 1 both; }
+      .hero .screen-cover .record { animation: record-scrub 24s linear 3.8s infinite; }
+      .hero .waveform i { animation: meter .64s var(--delay) ease-in-out 5 alternate, meter-idle 2.8s var(--delay) ease-in-out 3.9s infinite alternate; }
       .app-shell.is-visible .video-glyph { animation: video-in .85s var(--out) backwards, art-hover 8s ease-in-out .9s infinite; }
       .app-shell.is-visible .large-wave i { animation: meter .53s var(--delay) ease-in-out 5 alternate, meter-idle 1.9s var(--delay) ease-in-out 3.2s infinite alternate; }
-      .app-shell.is-visible .record-glyph { animation: record-in 1.45s var(--out) backwards, record-idle 22s linear 2s infinite; }
+      .app-shell.is-visible .record-glyph { animation: record-in 1.45s var(--out) backwards; }
+      .app-shell.is-visible .record-glyph::before { animation: record-idle 20s linear 2s infinite; }
       @media (max-width: 760px) {
         .app-shell:nth-child(n), .step:nth-child(n) { --stagger: 0s; }
       }
@@ -1058,7 +1060,7 @@
     @keyframes fill-in { from { transform: scaleX(.06); } to { transform: scaleX(1); } }
     @keyframes video-in { from { transform: translateY(12px) rotate(-27deg) scale(.88); } to { transform: rotate(-13deg); } }
     @keyframes record-in { from { transform: translateY(6px) rotate(-128deg) scale(.91); } to { transform: rotate(-25deg); } }
-    @keyframes phone-idle { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(.65deg); } }
+    @keyframes phone-idle { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
     @keyframes label-hover { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
     @keyframes orbit-breathe { 0%,100% { scale: 1; opacity: .72; } 50% { scale: 1.025; opacity: 1; } }
     @keyframes record-idle { to { rotate: 360deg; } }
