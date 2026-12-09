@@ -124,15 +124,6 @@ public final class AdBlocker {
             "if(url.indexOf('/api/stats/ads')!==-1||url.indexOf('/ptracking')!==-1){" +
             "return Promise.resolve(new Response('',{status:204}));" +
             "}" +
-            "if(url.indexOf('/youtubei/v1/player')!==-1){" +
-            "return origFetch.apply(this,arguments).then(function(resp){" +
-            "var clone=resp.clone();" +
-            "return clone.text().then(function(txt){" +
-            "try{var d=JSON.parse(txt);stripAdsObj(d);return new Response(JSON.stringify(d),{status:resp.status,statusText:resp.statusText,headers:resp.headers});}" +
-            "catch(err){return resp;}" +
-            "});" +
-            "});" +
-            "}" +
             "return origFetch.apply(this,arguments);" +
             "};" +
             "}" +
@@ -280,7 +271,7 @@ public final class AdBlocker {
             "try{" +
             "var origPause=HTMLMediaElement.prototype.pause;" +
             "HTMLMediaElement.prototype.pause=function(){" +
-            "if(window.__preventAutoPause&&!window.__allowUserPause){return;}" +
+            "if(window.__preventAutoPause&&!window.__allowUserPause&&location.pathname.indexOf('/shorts')!==0){return;}" +
             "return origPause.apply(this,arguments);" +
             "};" +
             "}catch(e){}" +
