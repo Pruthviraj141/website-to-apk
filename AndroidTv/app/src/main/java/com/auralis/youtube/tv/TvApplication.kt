@@ -50,3 +50,4 @@ class TvApplication : Application(), ImageLoaderFactory {
             .build()
     }
 }
+

@@ -55,3 +55,4 @@ class SettingsStore(context: Context) {
         private const val KEY_SB_INTERACTION = "sb_interaction"
     }
 }
+

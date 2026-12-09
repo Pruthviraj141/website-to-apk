@@ -67,3 +67,4 @@ fun formatCount(count: Long, suffix: String = ""): String {
     }.replace(".0", "")
     return if (suffix.isNotEmpty()) "$formatted $suffix" else formatted
 }
+

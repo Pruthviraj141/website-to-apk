@@ -133,3 +133,4 @@ data class ChannelDetail(
     val description: String,
     val videos: List<VideoItem>
 )
+

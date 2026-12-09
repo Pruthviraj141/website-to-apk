@@ -1,0 +1,62 @@
+name: Build YouTube APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "YouTube/**"
+      - ".github/workflows/build-youtube.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle and cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Ensure Android SDK 35
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-35" ] || [ ! -d "$ANDROID_HOME/build-tools/35.0.0" ]; then
+            yes | sdkmanager --licenses > /dev/null 2>&1 || true
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          fi
+
+      - name: Build YouTube APK
+        working-directory: YouTube
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace \
+            -PappPackage="com.auralis.video.app" \
+            -PappName="Youtube Video" \
+            -PwebsiteUrl="https://www.youtube.com/" \
+            -PadBlocker="true" \
+            -PbackgroundPlayback="true"
+
+      - name: Prepare APK
+        run: |
+          mkdir -p output
+          cp YouTube/app/build/outputs/apk/debug/app-debug.apk output/YouTube.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouTube-APK
+          path: output/YouTube.apk
+          retention-days: 7
