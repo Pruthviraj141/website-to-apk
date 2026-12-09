@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AuralisTv" parent="@android:style/Theme.Material.NoActionBar">
+    <style name="Theme.AuralisTv" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/tv_background</item>
         <item name="android:colorBackground">@color/tv_background</item>
     </style>
