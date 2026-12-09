@@ -20,6 +20,15 @@ public class BackgroundWebView extends WebView {
     }
 
     @Override
+    public void dispatchWindowVisibilityChanged(int visibility) {
+        if (BuildConfig.BACKGROUND_PLAYBACK) {
+            super.dispatchWindowVisibilityChanged(View.VISIBLE);
+        } else {
+            super.dispatchWindowVisibilityChanged(visibility);
+        }
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasWindowFocus) {
         if (BuildConfig.BACKGROUND_PLAYBACK) {
             super.onWindowFocusChanged(true);

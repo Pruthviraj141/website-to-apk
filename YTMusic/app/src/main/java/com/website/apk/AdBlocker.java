@@ -197,13 +197,12 @@ public final class AdBlocker {
             "cleanAds();" +
             "var adTimer=null;" +
             "var obs=new MutationObserver(function(){" +
-            "skipMediaAd();" +
             "if(adTimer)return;" +
-            "adTimer=setTimeout(function(){adTimer=null;cleanAds();},250);" +
+            "adTimer=setTimeout(function(){adTimer=null;cleanAds();},600);" +
             "});" +
             "document.addEventListener('play',skipMediaAd,true);" +
             "document.addEventListener('playing',skipMediaAd,true);" +
-            "setInterval(skipMediaAd,400);" +
+            "setInterval(skipMediaAd,1200);" +
             "if(document.body||document.documentElement){obs.observe(document.body||document.documentElement,{childList:true,subtree:true});}" +
             "})();";
 
@@ -220,6 +219,16 @@ public final class AdBlocker {
             "(function(){" +
             "if(window.__bgPlaybackActive)return;" +
             "window.__bgPlaybackActive=true;" +
+            "window.__preventAutoPause=true;" +
+            "var allowTimer=null;" +
+            "function markUserPause(){" +
+            "window.__allowUserPause=true;" +
+            "if(allowTimer)clearTimeout(allowTimer);" +
+            "allowTimer=setTimeout(function(){window.__allowUserPause=false;},700);" +
+            "}" +
+            "document.addEventListener('pointerdown',function(e){" +
+            "if(e.target&&e.target.closest&&e.target.closest('#play-pause-button,ytmusic-player-bar')){markUserPause();}" +
+            "},true);" +
             "try{" +
             "Object.defineProperty(document,'hidden',{get:function(){return false;},configurable:true});" +
             "Object.defineProperty(document,'visibilityState',{get:function(){return 'visible';},configurable:true});" +

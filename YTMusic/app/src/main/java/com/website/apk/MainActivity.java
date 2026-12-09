@@ -294,6 +294,10 @@ public class MainActivity extends AppCompatActivity {
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && BuildConfig.BACKGROUND_PLAYBACK) {
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        }
 
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface
@@ -564,7 +568,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (webView != null) {
-            webView.evaluateJavascript("window.__preventAutoPause=false;", null);
+            webView.evaluateJavascript("window.__preventAutoPause=true;", null);
         }
     }
 
