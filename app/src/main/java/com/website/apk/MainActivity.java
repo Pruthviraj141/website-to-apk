@@ -82,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
                 );
             } else if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(action)) {
                 webView.evaluateJavascript(
-                        "(function(){var b=document.querySelector('#play-pause-button');if(b){b.click();return;}var m=document.querySelector('video,audio');if(m){if(m.paused){m.play();}else{m.pause();}}})();",
+                        "(function(){window.__allowUserPause=true;try{var b=document.querySelector('#play-pause-button');if(b){b.click();return;}var m=document.querySelector('video,audio');if(m){if(m.paused){m.play();}else{m.pause();}}}finally{window.__allowUserPause=false;}})();",
                         null
                 );
             } else if (BackgroundPlaybackService.ACTION_PLAY.equals(action)) {
@@ -92,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
                 );
             } else if (BackgroundPlaybackService.ACTION_PAUSE.equals(action)) {
                 webView.evaluateJavascript(
-                        "(function(){var b=document.querySelector('#play-pause-button');if(b&&(b.getAttribute('aria-label')||'').toLowerCase().indexOf('pause')!==-1){b.click();return;}var m=document.querySelector('video,audio');if(m&&!m.paused)m.pause();})();",
+                        "(function(){window.__allowUserPause=true;try{var b=document.querySelector('#play-pause-button');if(b&&(b.getAttribute('aria-label')||'').toLowerCase().indexOf('pause')!==-1){b.click();return;}var m=document.querySelector('video,audio');if(m&&!m.paused)m.pause();}finally{window.__allowUserPause=false;}})();",
                         null
                 );
             } else if (BackgroundPlaybackService.ACTION_NEXT.equals(action)) {
@@ -547,6 +547,17 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         CookieManager.getInstance().flush();
+        if (webView != null) {
+            webView.evaluateJavascript("window.__preventAutoPause=true;", null);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.evaluateJavascript("window.__preventAutoPause=false;", null);
+        }
     }
 
     @Override

@@ -124,7 +124,7 @@ public final class AdBlocker {
             "if(url.indexOf('/api/stats/ads')!==-1||url.indexOf('/ptracking')!==-1){" +
             "return Promise.resolve(new Response('',{status:204}));" +
             "}" +
-            "if(url.indexOf('/youtubei/v1/player')!==-1){" +
+            "if(url.indexOf('/youtubei/v1/player')!==-1||url.indexOf('/youtubei/v1/get_watch')!==-1||url.indexOf('/youtubei/v1/next')!==-1){" +
             "return origFetch.apply(this,arguments).then(function(resp){" +
             "var clone=resp.clone();" +
             "return clone.text().then(function(txt){" +
@@ -136,6 +136,39 @@ public final class AdBlocker {
             "return origFetch.apply(this,arguments);" +
             "};" +
             "}" +
+            "}catch(e){}" +
+            "try{" +
+            "var origOpen=XMLHttpRequest.prototype.open;" +
+            "var origSend=XMLHttpRequest.prototype.send;" +
+            "XMLHttpRequest.prototype.open=function(m,url){" +
+            "this.__reqUrl=url?String(url):'';" +
+            "return origOpen.apply(this,arguments);" +
+            "};" +
+            "XMLHttpRequest.prototype.send=function(){" +
+            "var u=this.__reqUrl||'';" +
+            "if(u.indexOf('/youtubei/v1/player/ad_break')!==-1||u.indexOf('/api/stats/ads')!==-1||u.indexOf('/ptracking')!==-1){" +
+            "Object.defineProperty(this,'readyState',{get:function(){return 4;}});" +
+            "Object.defineProperty(this,'status',{get:function(){return 200;}});" +
+            "Object.defineProperty(this,'responseText',{get:function(){return '{\"adPlacements\":[]}';}});" +
+            "if(this.onload)try{this.onload();}catch(e){}" +
+            "return;" +
+            "}" +
+            "if(u.indexOf('/youtubei/v1/player')!==-1||u.indexOf('/youtubei/v1/get_watch')!==-1||u.indexOf('/youtubei/v1/next')!==-1){" +
+            "var xhr=this;" +
+            "xhr.addEventListener('readystatechange',function(){" +
+            "if(xhr.readyState===4&&xhr.status===200&&xhr.responseText){" +
+            "try{" +
+            "var parsed=JSON.parse(xhr.responseText);" +
+            "stripAdsObj(parsed);" +
+            "var clean=JSON.stringify(parsed);" +
+            "Object.defineProperty(xhr,'responseText',{get:function(){return clean;}});" +
+            "Object.defineProperty(xhr,'response',{get:function(){return clean;}});" +
+            "}catch(e){}" +
+            "}" +
+            "});" +
+            "}" +
+            "return origSend.apply(this,arguments);" +
+            "};" +
             "}catch(e){}" +
             "var s=document.createElement('style');" +
             "s.textContent='" +
@@ -168,6 +201,9 @@ public final class AdBlocker {
             "if(adTimer)return;" +
             "adTimer=setTimeout(function(){adTimer=null;cleanAds();},250);" +
             "});" +
+            "document.addEventListener('play',skipMediaAd,true);" +
+            "document.addEventListener('playing',skipMediaAd,true);" +
+            "setInterval(skipMediaAd,400);" +
             "if(document.body||document.documentElement){obs.observe(document.body||document.documentElement,{childList:true,subtree:true});}" +
             "})();";
 
@@ -188,6 +224,13 @@ public final class AdBlocker {
             "Object.defineProperty(document,'hidden',{get:function(){return false;},configurable:true});" +
             "Object.defineProperty(document,'visibilityState',{get:function(){return 'visible';},configurable:true});" +
             "document.hasFocus=function(){return true;};" +
+            "}catch(e){}" +
+            "try{" +
+            "var origPause=HTMLMediaElement.prototype.pause;" +
+            "HTMLMediaElement.prototype.pause=function(){" +
+            "if(window.__preventAutoPause&&!window.__allowUserPause){return;}" +
+            "return origPause.apply(this,arguments);" +
+            "};" +
             "}catch(e){}" +
             "var origAdd=document.addEventListener.bind(document);" +
             "document.addEventListener=function(type,fn,opts){" +
