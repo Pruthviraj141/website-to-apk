@@ -1,0 +1,93 @@
+name: Android TV APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: "Android TV application name"
+        required: true
+        default: "YouTube TV"
+      package_name:
+        description: "Unique Android package name"
+        required: true
+        default: "com.auralis.youtube.tv"
+  push:
+    branches:
+      - android-tv
+    paths:
+      - "AndroidTv/**"
+      - ".github/workflows/build-android-tv.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate inputs
+        env:
+          APP_NAME: ${{ inputs.app_name || 'YouTube TV' }}
+          PACKAGE_NAME: ${{ inputs.package_name || 'com.auralis.youtube.tv' }}
+        run: |
+          python3 <<'PY'
+          import os
+          import re
+
+          name = os.environ["APP_NAME"].strip()
+          package = os.environ["PACKAGE_NAME"].strip()
+
+          if not name or len(name) > 50:
+              raise ValueError("Application name must be 1-50 characters")
+
+          if not re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+", package):
+              raise ValueError(f"Invalid Android package name: {package!r}")
+
+          print(f"Validated: app_name={name}, package={package}")
+          PY
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle and cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+          gradle-home-cache-cleanup: true
+
+      - name: Ensure Android SDK 35
+        run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-35" ] || [ ! -d "$ANDROID_HOME/build-tools/35.0.0" ]; then
+            yes | sdkmanager --licenses > /dev/null 2>&1 || true
+            sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          fi
+
+      - name: Build Android TV Debug APK
+        working-directory: AndroidTv
+        env:
+          APP_NAME: ${{ inputs.app_name || 'YouTube TV' }}
+          PACKAGE_NAME: ${{ inputs.package_name || 'com.auralis.youtube.tv' }}
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace \
+            -PappPackage="$PACKAGE_NAME" \
+            -PappName="$APP_NAME"
+
+      - name: Prepare APK
+        run: |
+          mkdir -p output
+          cp AndroidTv/app/build/outputs/apk/debug/app-debug.apk output/YouTubeTV.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AndroidTV-APK
+          path: output/YouTubeTV.apk
+          retention-days: 7
