@@ -34,7 +34,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TV_USER_AGENT =
-            "Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/5.0 Chrome/120.0.0.0 TV Safari/537.36";
+            "Mozilla/5.0 (SMART-TV; Linux; Android 11) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 TV Safari/537.36";
 
     private FrameLayout rootLayout;
     private WebView webView;
@@ -118,6 +118,10 @@ public class MainActivity extends AppCompatActivity {
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        }
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -225,18 +229,30 @@ public class MainActivity extends AppCompatActivity {
             webView.goBack();
             return;
         }
-        // Send Escape to youtube.com/tv so Back closes video player / menu cleanly
-        webView.evaluateJavascript(
-                "(function(){document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true}));})();",
-                null
-        );
-        long now = System.currentTimeMillis();
-        if (now - lastBackPressMs < 1800L) {
-            super.onBackPressed();
-        } else {
-            lastBackPressMs = now;
-            Toast.makeText(this, "Press Back again to exit", Toast.LENGTH_SHORT).show();
-        }
+        String js = "(function(){" +
+                "var h=location.hash||'';" +
+                "var inWatch=h.indexOf('/watch')!==-1||!!document.querySelector('ytlr-watch-page,#movie_player video');" +
+                "var notHome=inWatch||(h!==''&&h!=='#/'&&h!=='#')||(location.pathname!=='/tv');" +
+                "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true}));" +
+                "document.dispatchEvent(new KeyboardEvent('keyup',{key:'Escape',code:'Escape',keyCode:27,which:27,bubbles:true}));" +
+                "if(notHome){" +
+                "if(window.history&&window.history.length>1){try{window.history.back();}catch(e){}}" +
+                "return 'nav';" +
+                "}" +
+                "return 'home';" +
+                "})();";
+        webView.evaluateJavascript(js, result -> {
+            if ("\"nav\"".equals(result)) {
+                return;
+            }
+            long now = System.currentTimeMillis();
+            if (now - lastBackPressMs < 1800L) {
+                finish();
+            } else {
+                lastBackPressMs = now;
+                Toast.makeText(this, "Press Back again to exit YouTube TV", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
@@ -279,3 +295,4 @@ public class MainActivity extends AppCompatActivity {
         return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 }
+
