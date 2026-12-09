@@ -202,7 +202,7 @@ public final class AdBlocker {
             "});" +
             "document.addEventListener('play',skipMediaAd,true);" +
             "document.addEventListener('playing',skipMediaAd,true);" +
-            "setInterval(skipMediaAd,1200);" +
+            "document.addEventListener('durationchange',skipMediaAd,true);" +
             "if(document.body||document.documentElement){obs.observe(document.body||document.documentElement,{childList:true,subtree:true});}" +
             "})();";
 
@@ -211,7 +211,11 @@ public final class AdBlocker {
             "if(window.__ytMusicUxActive)return;" +
             "window.__ytMusicUxActive=true;" +
             "var s=document.createElement('style');" +
-            "s.textContent='::-webkit-scrollbar{display:none;}body,ytmusic-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}';" +
+            "s.textContent='" +
+            "::-webkit-scrollbar{display:none;}" +
+            "html,body,ytmusic-app{touch-action:manipulation;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}" +
+            "ytmusic-player-bar button,ytmusic-pivot-bar-item-renderer{min-height:44px;min-width:44px;}" +
+            "input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}';" +
             "(document.head||document.documentElement).appendChild(s);" +
             "})();";
 
@@ -301,7 +305,8 @@ public final class AdBlocker {
             "document.addEventListener('playing',syncState,true);" +
             "document.addEventListener('pause',syncState,true);" +
             "document.addEventListener('ended',syncState,true);" +
-            "setInterval(syncState,1200);" +
+            "document.addEventListener('loadedmetadata',syncState,true);" +
+            "setInterval(syncState,3000);" +
             "})();";
 
     private AdBlocker() {

@@ -43,8 +43,14 @@ public class BackgroundPlaybackService extends Service {
     private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+            if (intent == null || intent.getAction() == null) {
+                return;
+            }
+            String action = intent.getAction();
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(action)) {
                 sendControlBroadcast(ACTION_PAUSE);
+            } else if (ACTION_UPDATE_METADATA.equals(action)) {
+                applyMetadataIntent(intent);
             }
         }
     };
@@ -60,7 +66,14 @@ public class BackgroundPlaybackService extends Service {
             wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getPackageName() + ":MediaWakeLock");
         }
 
-        registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+        filter.addAction(ACTION_UPDATE_METADATA);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(noisyReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(noisyReceiver, filter);
+        }
 
         setupMediaSession();
         Notification notification = buildNotification();
@@ -181,24 +194,28 @@ public class BackgroundPlaybackService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_UPDATE_METADATA.equals(intent.getAction())) {
-            String title = intent.getStringExtra(EXTRA_TITLE);
-            String artist = intent.getStringExtra(EXTRA_ARTIST);
-            boolean isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, false);
-            if (title != null && !title.isEmpty()) {
-                currentTitle = title;
-            }
-            if (artist != null && !artist.isEmpty()) {
-                currentArtist = artist;
-            }
-            currentIsPlaying = isPlaying;
-            syncWakeLock(isPlaying);
-            updateMediaSessionState();
-            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (manager != null) {
-                manager.notify(NOTIFICATION_ID, buildNotification());
-            }
+            applyMetadataIntent(intent);
         }
         return START_STICKY;
+    }
+
+    private void applyMetadataIntent(Intent intent) {
+        String title = intent.getStringExtra(EXTRA_TITLE);
+        String artist = intent.getStringExtra(EXTRA_ARTIST);
+        boolean isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, false);
+        if (title != null && !title.isEmpty()) {
+            currentTitle = title;
+        }
+        if (artist != null && !artist.isEmpty()) {
+            currentArtist = artist;
+        }
+        currentIsPlaying = isPlaying;
+        syncWakeLock(isPlaying);
+        updateMediaSessionState();
+        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+            manager.notify(NOTIFICATION_ID, buildNotification());
+        }
     }
 
     @Override

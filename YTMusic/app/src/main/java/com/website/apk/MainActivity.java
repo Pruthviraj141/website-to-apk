@@ -192,12 +192,12 @@ public class MainActivity extends AppCompatActivity {
         if (!BuildConfig.BACKGROUND_PLAYBACK) {
             return;
         }
-        Intent intent = new Intent(this, BackgroundPlaybackService.class);
-        intent.setAction(BackgroundPlaybackService.ACTION_UPDATE_METADATA);
+        Intent intent = new Intent(BackgroundPlaybackService.ACTION_UPDATE_METADATA);
+        intent.setPackage(getPackageName());
         intent.putExtra(BackgroundPlaybackService.EXTRA_TITLE, title);
         intent.putExtra(BackgroundPlaybackService.EXTRA_ARTIST, artist);
         intent.putExtra(BackgroundPlaybackService.EXTRA_IS_PLAYING, playing);
-        startService(intent);
+        sendBroadcast(intent);
     }
 
     private void registerPlaybackReceiver() {
@@ -609,6 +609,8 @@ public class MainActivity extends AppCompatActivity {
                         String homeUrl = getString(R.string.website_url);
                         if (currentUrl != null && !isHomeUrl(currentUrl, homeUrl)) {
                             webView.loadUrl(homeUrl);
+                        } else if (BuildConfig.BACKGROUND_PLAYBACK) {
+                            moveTaskToBack(true);
                         } else {
                             super.onBackPressed();
                         }
