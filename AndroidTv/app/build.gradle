@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+
+def appPackage = project.findProperty('appPackage') ?: 'com.auralis.youtube.tv'
+def appName = project.findProperty('appName') ?: 'YouTube TV'
+
+android {
+    namespace 'com.auralis.youtube.tv'
+    compileSdk 35
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    defaultConfig {
+        applicationId appPackage
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName '1.1'
+
+        resValue 'string', 'app_name', appName
+        resValue 'string', 'website_url', 'https://www.youtube.com/tv'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.15.0'
+}
