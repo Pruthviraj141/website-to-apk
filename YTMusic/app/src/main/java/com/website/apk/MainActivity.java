@@ -14,6 +14,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -160,12 +162,28 @@ public class MainActivity extends AppCompatActivity {
 
         configureWebView();
         startBackgroundServiceIfEnabled();
+        requestBatteryOptimizationIfNeeded();
         registerPlaybackReceiver();
 
-        if (savedInstanceState == null) {
-            webView.loadUrl(getString(R.string.website_url));
-        } else {
-            webView.restoreState(savedInstanceState);
+        webView.loadUrl(getString(R.string.website_url));
+    }
+
+    private void requestBatteryOptimizationIfNeeded() {
+        if (!BuildConfig.BACKGROUND_PLAYBACK || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return;
+        }
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+            android.content.SharedPreferences prefs = getSharedPreferences("ytmusic_prefs", MODE_PRIVATE);
+            if (!prefs.getBoolean("asked_battery_opt", false)) {
+                prefs.edit().putBoolean("asked_battery_opt", true).apply();
+                try {
+                    Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                    intent.setData(Uri.parse("package:" + getPackageName()));
+                    startActivity(intent);
+                } catch (ActivityNotFoundException ignored) {
+                }
+            }
         }
     }
 
@@ -586,7 +604,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        webView.saveState(outState);
+        // Do not serialize WEBVIEW_CHROMIUM_STATE into Binder Bundle (prevents TransactionTooLargeException on Android 15).
         super.onSaveInstanceState(outState);
     }
 

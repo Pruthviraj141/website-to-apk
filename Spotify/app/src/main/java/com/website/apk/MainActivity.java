@@ -538,7 +538,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        webView.saveState(outState);
         super.onSaveInstanceState(outState);
     }
 

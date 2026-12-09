@@ -1284,7 +1284,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        feedWebView.saveState(outState);
         super.onSaveInstanceState(outState);
     }
 
