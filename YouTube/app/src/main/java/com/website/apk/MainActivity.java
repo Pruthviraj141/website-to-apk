@@ -387,50 +387,6 @@ public class MainActivity extends AppCompatActivity {
     private void setupPlayerGestures() {
         final float touchSlop = ViewConfiguration.get(this).getScaledTouchSlop() * 0.75f;
 
-        feedWebView.setOnTouchListener(new View.OnTouchListener() {
-            private float downX, downY;
-            private boolean swipingShorts = false;
-
-            @Override
-            public boolean onTouch(View v, MotionEvent event) {
-                if (!isOnShorts || playerState == PlayerState.EXPANDED || customView != null) {
-                    return false;
-                }
-                switch (event.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        downX = event.getRawX();
-                        downY = event.getRawY();
-                        swipingShorts = false;
-                        return false;
-                    case MotionEvent.ACTION_MOVE:
-                        float dx = event.getRawX() - downX;
-                        float dy = event.getRawY() - downY;
-                        if (!swipingShorts && Math.abs(dy) > touchSlop && Math.abs(dy) > Math.abs(dx) * 1.2f) {
-                            swipingShorts = true;
-                            MotionEvent cancel = MotionEvent.obtain(event);
-                            cancel.setAction(MotionEvent.ACTION_CANCEL);
-                            v.onTouchEvent(cancel);
-                            cancel.recycle();
-                        }
-                        return swipingShorts;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
-                        if (swipingShorts) {
-                            float dyUp = event.getRawY() - downY;
-                            swipingShorts = false;
-                            if (dyUp < -dpToPx(40)) {
-                                navigateShort(1);
-                            } else if (dyUp > dpToPx(40)) {
-                                navigateShort(-1);
-                            }
-                            return true;
-                        }
-                        return false;
-                }
-                return false;
-            }
-        });
-
         playerWebView.setOnTouchListener(new View.OnTouchListener() {
             private float downX, downY;
             private boolean tracking = false;
