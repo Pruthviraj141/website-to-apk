@@ -168,7 +168,7 @@ public final class AdBlocker {
             "if(window.__ytFeedInterceptActive)return;" +
             "window.__ytFeedInterceptActive=true;" +
             "var fs=document.createElement('style');" +
-            "fs.textContent='::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer video,reel-video-renderer video{opacity:1!important;visibility:visible!important;}';" +
+            "fs.textContent='::-webkit-scrollbar{display:none;}body,ytm-app{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;}ytm-reel-video-renderer[is-active] video,reel-video-renderer[is-active] video{opacity:1!important;visibility:visible!important;display:block!important;z-index:10!important;}ytm-reel-video-renderer[is-active] .ytp-cued-thumbnail-overlay,ytm-reel-video-renderer[is-active] .player-thumbnail-overlay{display:none!important;opacity:0!important;}';" +
             "(document.head||document.documentElement).appendChild(fs);" +
             "function notifyPath(){if(window.AndroidNavBridge&&window.AndroidNavBridge.onPathChanged){window.AndroidNavBridge.onPathChanged(location.pathname.indexOf('/shorts')===0);}}" +
             "notifyPath();" +
@@ -178,12 +178,9 @@ public final class AdBlocker {
             "if(!active||active.tagName!=='VIDEO'||location.pathname.indexOf('/shorts')!==0)return;" +
             "var all=document.querySelectorAll('video');" +
             "for(var i=0;i<all.length;i++){" +
-            "if(all[i]!==active){try{all[i].pause();all[i].removeAttribute('src');all[i].load();}catch(err){}}" +
+            "if(all[i]!==active){try{all[i].pause();}catch(err){}}" +
             "}" +
-            "active.style.opacity='1';active.style.visibility='visible';active.style.transform='translateZ(0)';" +
-            "var r=active.closest?active.closest('ytm-reel-video-renderer,reel-video-renderer'):null;" +
-            "if(r){var ov=r.querySelectorAll('.ytp-cued-thumbnail-overlay,.player-thumbnail-overlay,.ytp-thumbnail-overlay-image');for(var j=0;j<ov.length;j++){ov[j].style.display='none';}}" +
-            "if(window.AndroidNavBridge&&window.AndroidNavBridge.onShortsVideoPlaying){window.AndroidNavBridge.onShortsVideoPlaying();}" +
+            "active.style.opacity='1';active.style.visibility='visible';active.style.zIndex='10';" +
             "}" +
             "document.addEventListener('play',function(e){activateShortVideo(e.target);},true);" +
             "document.addEventListener('playing',function(e){activateShortVideo(e.target);},true);" +
