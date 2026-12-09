@@ -181,6 +181,7 @@ public final class AdBlocker {
             "if(all[i]!==active){try{all[i].pause();}catch(err){}}" +
             "}" +
             "active.style.opacity='1';active.style.visibility='visible';active.style.zIndex='10';" +
+            "requestAnimationFrame(function(){try{window.scrollBy(0,1);window.scrollBy(0,-1);}catch(e){}});" +
             "}" +
             "document.addEventListener('play',function(e){activateShortVideo(e.target);},true);" +
             "document.addEventListener('playing',function(e){activateShortVideo(e.target);},true);" +
