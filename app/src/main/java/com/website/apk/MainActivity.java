@@ -18,6 +18,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
@@ -250,11 +251,13 @@ public class MainActivity extends AppCompatActivity {
                 : "#navigation-button-down button, button[aria-label*='Next']";
         String key = direction < 0 ? "ArrowUp" : "ArrowDown";
         int keyCode = direction < 0 ? 38 : 40;
+        int androidKey = direction < 0 ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN;
         String js = "(function(){" +
                 "var vs=document.querySelectorAll('video');" +
                 "for(var i=0;i<vs.length;i++){try{vs[i].pause();vs[i].removeAttribute('src');vs[i].load();}catch(e){}}" +
                 "var b=document.querySelector(\"" + selector + "\");" +
                 "if(b){b.click();return;}" +
+                "document.dispatchEvent(new KeyboardEvent('keydown',{key:'" + key + "',code:'" + key + "',keyCode:" + keyCode + ",which:" + keyCode + ",bubbles:true}));" +
                 "var reels=document.querySelectorAll('ytm-reel-video-renderer,reel-video-renderer');" +
                 "for(var j=0;j<reels.length;j++){" +
                 "if(reels[j].hasAttribute('is-active')){" +
@@ -262,9 +265,10 @@ public class MainActivity extends AppCompatActivity {
                 "if(target){target.scrollIntoView({behavior:'smooth',block:'start'});return;}" +
                 "}" +
                 "}" +
-                "document.dispatchEvent(new KeyboardEvent('keydown',{key:'" + key + "',code:'" + key + "',keyCode:" + keyCode + ",which:" + keyCode + ",bubbles:true}));" +
                 "})();";
         feedWebView.evaluateJavascript(js, null);
+        feedWebView.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, androidKey));
+        feedWebView.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, androidKey));
     }
 
     private void updateShortsBarVisibility() {
@@ -368,6 +372,50 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint("ClickableViewAccessibility")
     private void setupPlayerGestures() {
         final float touchSlop = ViewConfiguration.get(this).getScaledTouchSlop() * 0.75f;
+
+        feedWebView.setOnTouchListener(new View.OnTouchListener() {
+            private float downX, downY;
+            private boolean swipingShorts = false;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (!isOnShorts || playerState == PlayerState.EXPANDED || customView != null) {
+                    return false;
+                }
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        downX = event.getRawX();
+                        downY = event.getRawY();
+                        swipingShorts = false;
+                        return false;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - downX;
+                        float dy = event.getRawY() - downY;
+                        if (!swipingShorts && Math.abs(dy) > touchSlop && Math.abs(dy) > Math.abs(dx) * 1.2f) {
+                            swipingShorts = true;
+                            MotionEvent cancel = MotionEvent.obtain(event);
+                            cancel.setAction(MotionEvent.ACTION_CANCEL);
+                            v.onTouchEvent(cancel);
+                            cancel.recycle();
+                        }
+                        return swipingShorts;
+                    case MotionEvent.ACTION_UP:
+                    case MotionEvent.ACTION_CANCEL:
+                        if (swipingShorts) {
+                            float dyUp = event.getRawY() - downY;
+                            swipingShorts = false;
+                            if (dyUp < -dpToPx(40)) {
+                                navigateShort(1);
+                            } else if (dyUp > dpToPx(40)) {
+                                navigateShort(-1);
+                            }
+                            return true;
+                        }
+                        return false;
+                }
+                return false;
+            }
+        });
 
         playerWebView.setOnTouchListener(new View.OnTouchListener() {
             private float downX, downY;
