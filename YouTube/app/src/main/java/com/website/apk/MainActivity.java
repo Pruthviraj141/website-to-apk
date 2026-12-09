@@ -387,6 +387,33 @@ public class MainActivity extends AppCompatActivity {
     private void setupPlayerGestures() {
         final float touchSlop = ViewConfiguration.get(this).getScaledTouchSlop() * 0.75f;
 
+        feedWebView.setOnTouchListener(new View.OnTouchListener() {
+            private float downY;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                if (!isOnShorts || playerState == PlayerState.EXPANDED || customView != null) {
+                    return false;
+                }
+                if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    downY = event.getRawY();
+                } else if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                    if (Math.abs(event.getRawY() - downY) > touchSlop) {
+                        feedWebView.postDelayed(() -> {
+                            feedWebView.scrollBy(0, 2);
+                            feedWebView.scrollBy(0, -2);
+                            feedWebView.postInvalidate();
+                            feedWebView.evaluateJavascript(
+                                    "(function(){var c=document.querySelector('ytm-shorts-page,#shorts-container')||document.scrollingElement;if(c){c.scrollTop+=2;c.scrollTop-=2;}})();",
+                                    null
+                            );
+                        }, 360);
+                    }
+                }
+                return false;
+            }
+        });
+
         playerWebView.setOnTouchListener(new View.OnTouchListener() {
             private float downX, downY;
             private boolean tracking = false;
