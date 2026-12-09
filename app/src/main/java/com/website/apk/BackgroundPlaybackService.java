@@ -10,8 +10,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
-import android.media.AudioAttributes;
-import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
@@ -37,33 +35,15 @@ public class BackgroundPlaybackService extends Service {
 
     private PowerManager.WakeLock wakeLock;
     private MediaSession mediaSession;
-    private AudioManager audioManager;
-    private AudioFocusRequest audioFocusRequest;
-    private boolean pausedByTransientLoss = false;
 
     private String currentTitle;
-    private String currentArtist = "Background playback active";
+    private String currentArtist = "Background playback ready";
     private boolean currentIsPlaying = false;
-
-    private final AudioManager.OnAudioFocusChangeListener focusListener = focusChange -> {
-        if (focusChange == AudioManager.AUDIOFOCUS_LOSS || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-            if (currentIsPlaying) {
-                pausedByTransientLoss = (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT);
-                sendControlBroadcast(ACTION_PAUSE);
-            }
-        } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
-            if (pausedByTransientLoss) {
-                pausedByTransientLoss = false;
-                sendControlBroadcast(ACTION_PLAY);
-            }
-        }
-    };
 
     private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
-                pausedByTransientLoss = false;
                 sendControlBroadcast(ACTION_PAUSE);
             }
         }
@@ -78,11 +58,8 @@ public class BackgroundPlaybackService extends Service {
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         if (pm != null) {
             wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, getPackageName() + ":MediaWakeLock");
-            wakeLock.acquire(4 * 60 * 60 * 1000L);
         }
 
-        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        requestAudioFocus();
         registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
 
         setupMediaSession();
@@ -92,6 +69,17 @@ public class BackgroundPlaybackService extends Service {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
             startForeground(NOTIFICATION_ID, notification);
+        }
+    }
+
+    private void syncWakeLock(boolean playing) {
+        if (wakeLock == null) {
+            return;
+        }
+        if (playing && !wakeLock.isHeld()) {
+            wakeLock.acquire(4 * 60 * 60 * 1000L);
+        } else if (!playing && wakeLock.isHeld()) {
+            wakeLock.release();
         }
     }
 
@@ -190,25 +178,6 @@ public class BackgroundPlaybackService extends Service {
         );
     }
 
-    private void requestAudioFocus() {
-        if (audioManager == null) {
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build();
-            audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(attrs)
-                    .setOnAudioFocusChangeListener(focusListener)
-                    .build();
-            audioManager.requestAudioFocus(audioFocusRequest);
-        } else {
-            audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
-        }
-    }
-
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_UPDATE_METADATA.equals(intent.getAction())) {
@@ -222,6 +191,7 @@ public class BackgroundPlaybackService extends Service {
                 currentArtist = artist;
             }
             currentIsPlaying = isPlaying;
+            syncWakeLock(isPlaying);
             updateMediaSessionState();
             NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager != null) {
@@ -233,23 +203,14 @@ public class BackgroundPlaybackService extends Service {
 
     @Override
     public void onDestroy() {
+        syncWakeLock(false);
         try {
             unregisterReceiver(noisyReceiver);
         } catch (IllegalArgumentException ignored) {
         }
-        if (audioManager != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
-                audioManager.abandonAudioFocusRequest(audioFocusRequest);
-            } else {
-                audioManager.abandonAudioFocus(focusListener);
-            }
-        }
         if (mediaSession != null) {
             mediaSession.setActive(false);
             mediaSession.release();
-        }
-        if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release();
         }
         super.onDestroy();
     }

@@ -1,7 +1,6 @@
 package com.website.apk;
 
 import android.Manifest;
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -36,10 +35,17 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivity extends Activity {
+public class MainActivity extends AppCompatActivity {
 
     private static final int REQ_FILE_CHOOSER = 1001;
     private static final int REQ_GEO_PERMISSION = 1002;
@@ -74,7 +80,7 @@ public class MainActivity extends Activity {
                 );
             } else if (BackgroundPlaybackService.ACTION_TOGGLE_PLAYBACK.equals(action)) {
                 webView.evaluateJavascript(
-                        "(function(){var b=document.querySelector('[data-testid=\"control-button-playpause\"]');if(b){b.click();return;}var m=document.querySelector('audio,video');if(m){if(m.paused){m.play();}else{m.pause();}}})();",
+                        "(function(){window.__allowUserPause=true;try{var b=document.querySelector('[data-testid=\"control-button-playpause\"]');if(b){b.click();return;}var m=document.querySelector('audio,video');if(m){if(m.paused){m.play();}else{m.pause();}}}finally{window.__allowUserPause=false;}})();",
                         null
                 );
             } else if (BackgroundPlaybackService.ACTION_PLAY.equals(action)) {
@@ -84,7 +90,7 @@ public class MainActivity extends Activity {
                 );
             } else if (BackgroundPlaybackService.ACTION_PAUSE.equals(action)) {
                 webView.evaluateJavascript(
-                        "(function(){var b=document.querySelector('[data-testid=\"control-button-playpause\"]');if(b&&(b.getAttribute('aria-label')||'').toLowerCase().indexOf('pause')!==-1){b.click();return;}var m=document.querySelector('audio,video');if(m&&!m.paused)m.pause();})();",
+                        "(function(){window.__allowUserPause=true;try{var b=document.querySelector('[data-testid=\"control-button-playpause\"]');if(b&&(b.getAttribute('aria-label')||'').toLowerCase().indexOf('pause')!==-1){b.click();return;}var m=document.querySelector('audio,video');if(m&&!m.paused)m.pause();}finally{window.__allowUserPause=false;}})();",
                         null
                 );
             } else if (BackgroundPlaybackService.ACTION_NEXT.equals(action)) {
@@ -100,12 +106,25 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setStatusBarColor(Color.parseColor("#121212"));
         getWindow().setNavigationBarColor(Color.parseColor("#121212"));
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+        insetsController.setAppearanceLightNavigationBars(false);
 
         rootLayout = new FrameLayout(this);
-        rootLayout.setFitsSystemWindows(true);
         rootLayout.setBackgroundColor(Color.parseColor("#121212"));
+
+        ViewCompat.setOnApplyWindowInsetsListener(rootLayout, (v, windowInsets) -> {
+            Insets sys = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(sys.left, sys.top, sys.right, Math.max(sys.bottom, ime.bottom));
+            return WindowInsetsCompat.CONSUMED;
+        });
 
         webView = new BackgroundWebView(this);
         webView.setBackgroundColor(Color.parseColor("#121212"));
@@ -234,16 +253,25 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setGeolocationEnabled(true);
         settings.setUseWideViewPort(true);
-        settings.setLoadWithOverviewMode(true);
-        settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING);
+        settings.setLoadWithOverviewMode(false);
+        settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
+        settings.setTextZoom(100);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setSupportMultipleWindows(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
+
+        String ua = settings.getUserAgentString();
+        if (ua != null) {
+            settings.setUserAgentString(ua.replace("; wv)", ")").replace("Version/4.0 ", ""));
+        }
 
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -353,11 +381,6 @@ public class MainActivity extends Activity {
                         ViewGroup.LayoutParams.MATCH_PARENT
                 ));
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-                getWindow().getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_FULLSCREEN
-                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                );
             }
 
             @Override
@@ -369,7 +392,6 @@ public class MainActivity extends Activity {
                 customView = null;
                 webView.setVisibility(View.VISIBLE);
                 setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-                getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
                 if (customViewCallback != null) {
                     customViewCallback.onCustomViewHidden();
                     customViewCallback = null;
@@ -490,6 +512,17 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         CookieManager.getInstance().flush();
+        if (webView != null) {
+            webView.evaluateJavascript("window.__preventAutoPause=true;", null);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.evaluateJavascript("window.__preventAutoPause=false;", null);
+        }
     }
 
     @Override
