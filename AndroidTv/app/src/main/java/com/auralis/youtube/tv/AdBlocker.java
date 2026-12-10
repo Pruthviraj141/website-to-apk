@@ -124,15 +124,6 @@ public final class AdBlocker {
             "if(url.indexOf('/api/stats/ads')!==-1||url.indexOf('/ptracking')!==-1){" +
             "return Promise.resolve(new Response('',{status:204}));" +
             "}" +
-            "if(url.indexOf('/youtubei/v1/player')!==-1){" +
-            "return origFetch.apply(this,arguments).then(function(resp){" +
-            "var clone=resp.clone();" +
-            "return clone.text().then(function(txt){" +
-            "try{var d=JSON.parse(txt);stripAdsObj(d);return new Response(JSON.stringify(d),{status:resp.status,statusText:resp.statusText,headers:resp.headers});}" +
-            "catch(err){return resp;}" +
-            "});" +
-            "});" +
-            "}" +
             "return origFetch.apply(this,arguments);" +
             "};" +
             "}" +
@@ -159,13 +150,20 @@ public final class AdBlocker {
             "for(var i=0;i<rm.length;i++){rm[i].remove();}" +
             "skipVideoAd();" +
             "}" +
+            "if(location.hostname.indexOf('youtube.com')!==-1){" +
+            "var vp=document.querySelector('meta[name=\"viewport\"]');" +
+            "if(!vp){vp=document.createElement('meta');vp.name='viewport';(document.head||document.documentElement).appendChild(vp);}" +
+            "vp.content='width=1280,initial-scale=1.0,maximum-scale=1.0,user-scalable=no';" +
+            "}" +
             "cleanAds();" +
             "var adTimer=null;" +
             "var obs=new MutationObserver(function(){" +
-            "skipVideoAd();" +
             "if(adTimer)return;" +
-            "adTimer=setTimeout(function(){adTimer=null;cleanAds();},250);" +
+            "adTimer=setTimeout(function(){adTimer=null;cleanAds();},600);" +
             "});" +
+            "document.addEventListener('play',skipVideoAd,true);" +
+            "document.addEventListener('playing',skipVideoAd,true);" +
+            "document.addEventListener('durationchange',skipVideoAd,true);" +
             "if(document.body||document.documentElement){obs.observe(document.body||document.documentElement,{childList:true,subtree:true});}" +
             "})();";
 
@@ -235,3 +233,4 @@ public final class AdBlocker {
         }
     }
 }
+
