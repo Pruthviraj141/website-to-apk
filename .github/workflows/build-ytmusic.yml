@@ -43,7 +43,7 @@ jobs:
         working-directory: YTMusic
         run: |
           gradle assembleDebug --no-daemon --stacktrace \
-            -PappPackage="com.auralis.ytmusic.app" \
+            -PappPackage="com.auralis.ytm.player" \
             -PappName="YT Music" \
             -PwebsiteUrl="https://music.youtube.com/" \
             -PadBlocker="true" \
@@ -60,3 +60,4 @@ jobs:
           name: YTMusic-APK
           path: output/YTMusic.apk
           retention-days: 7
+
