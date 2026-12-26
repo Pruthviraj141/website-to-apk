@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#09090b">
   <meta name="color-scheme" content="dark">
   <title>ProForFree — Android apps, made simple</title>
-  <meta name="description" content="ProForFree has three simple, unofficial Android apps for YouTube, Spotify and YouTube Music.">
+  <meta name="description" content="Download Android apps for video, music, offline savings, and bookmarking.">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="ProForFree — Android apps, made simple">
-  <meta property="og:description" content="Three simple Android apps for YouTube, Spotify and YouTube Music. See features and download instructions.">
+  <meta property="og:description" content="Download Android apps for video, music, offline savings, and bookmarking.">
   <meta property="og:site_name" content="ProForFree">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ProForFree — Android apps, made simple">
-  <meta name="twitter:description" content="Three simple Android apps for YouTube, Spotify and YouTube Music.">
+  <meta name="twitter:description" content="Download Android apps for video, music, offline savings, and bookmarking.">
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='19' fill='%230c121a'/%3E%3Cpath d='M20 46V18h15a10 10 0 0 1 0 20H20' fill='none' stroke='%23f8bc82' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
@@ -420,6 +420,8 @@
     .save365-card { --accent: #ff6482; }
     .save365-card::after { background: radial-gradient(circle, rgba(255,45,85,.18), transparent 70%); }
     .save365-card .download-button { background: linear-gradient(135deg, #ff2d55, #ff6482); color: #fff; }
+    .bookmymark-card::after { background: radial-gradient(circle, rgba(244,244,245,.13), transparent 70%); }
+    .bookmymark-icon { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 12px 28px rgba(0,0,0,.35); }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .version {
       display: inline-flex;
@@ -701,7 +703,7 @@
             <span class="headline-line"><span class="headline-piece">More <em class="headline-accent">play.</em></span></span>
           </h1>
           <p class="hero-description">
-            Your favourite video, music, and offline savings apps for Android.
+            Android apps for video, music, offline savings, and bookmarking.
           </p>
           <div class="hero-actions">
             <a class="button" href="#apps">
@@ -713,8 +715,8 @@
             <a class="button button-secondary" href="#install">Install guide</a>
           </div>
           <div class="hero-meta">
-            <span>v1.0 • Android 7.0+</span>
-            <span>Five Android apps</span>
+            <span>Android 7.0+</span>
+            <span>Six Android apps</span>
           </div>
         </div>
 
@@ -791,7 +793,7 @@
           <p class="eyebrow">01 / The collection</p>
           <h2 id="apps-title">Pick your app.</h2>
         </div>
-        <p>Simple Android apps for video, music, and offline daily saving.</p>
+        <p>Download apps for video, music, daily savings, or saving links.</p>
       </div>
 
       <div class="app-grid">
@@ -1007,6 +1009,37 @@
             </div>
           </article>
         </div>
+
+        <div class="app-shell reveal" id="bookmymark">
+          <article class="app-card bookmymark-card" aria-labelledby="bookmymark-title" data-tilt data-scene>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="card-index">06 / BOOKMARKS</span>
+                <span class="version">v1.1.3 • Android 7.0+</span>
+              </div>
+              <div class="app-art" aria-hidden="true">
+                <img class="bookmymark-icon" src="assets/bookmymark-icon.png" width="92" height="92" alt="" loading="lazy" decoding="async">
+              </div>
+              <h3 id="bookmymark-title">BookMyMark</h3>
+              <p class="website">A library for your saved links · <a href="https://github.com/Pruthviraj141/BookMyMark">GitHub</a></p>
+              <ul class="features">
+                <li>Save links from the Android share menu or paste them in</li>
+                <li>Find bookmarks with search and platform filters</li>
+                <li>Browse by category and mark favorites</li>
+                <li>Keep personal notes with your links</li>
+              </ul>
+              <div class="card-download">
+                <a class="button download-button" href="apks/BookMyMark-1.1.3.apk" download="BookMyMark-1.1.3.apk">
+                  Download BookMyMark
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <p class="file-note">APK · 4.5 MB</p>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
 
       <aside class="project-note reveal" aria-label="Affiliation notice">
@@ -1072,7 +1105,7 @@
           <details>
             <summary>What do these apps actually open?</summary>
             <div class="faq-answer">
-              <p>Video opens YouTube, Music opens Spotify, YT Music opens YouTube Music, YouTube TV opens youtube.com/tv, and Save365 is a fully offline ₹1–₹365 savings ledger with home-screen widgets.</p>
+              <p>Video opens YouTube, Music opens Spotify, YT Music opens YouTube Music, YouTube TV opens youtube.com/tv, Save365 is an offline savings ledger with home-screen widgets, and BookMyMark saves and organizes links.</p>
             </div>
           </details>
           <details>
@@ -1108,7 +1141,7 @@
             </svg>
             ProForFree
           </a>
-          <p class="footer-tagline">Simple video and music apps for Android.</p>
+          <p class="footer-tagline">Android apps for video, music, savings, and bookmarks.</p>
         </div>
         <a class="release-link" href="https://github.com/Pruthviraj141/website-to-apk/releases/tag/v1.0">
           View Release v1.0 <span aria-hidden="true">↗</span>
