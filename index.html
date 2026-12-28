@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#09090b">
   <meta name="color-scheme" content="dark">
   <title>ProForFree — Android apps, made simple</title>
-  <meta name="description" content="Download Android apps for video, music, offline savings, and bookmarking.">
+  <meta name="description" content="Download Android apps for English speaking, video, music, offline savings, and bookmarking.">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="ProForFree — Android apps, made simple">
-  <meta property="og:description" content="Download Android apps for video, music, offline savings, and bookmarking.">
+  <meta property="og:description" content="Download Android apps for English speaking, video, music, offline savings, and bookmarking.">
   <meta property="og:site_name" content="ProForFree">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="ProForFree — Android apps, made simple">
-  <meta name="twitter:description" content="Download Android apps for video, music, offline savings, and bookmarking.">
+  <meta name="twitter:description" content="Download Android apps for English speaking, video, music, offline savings, and bookmarking.">
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='19' fill='%230c121a'/%3E%3Cpath d='M20 46V18h15a10 10 0 0 1 0 20H20' fill='none' stroke='%23f8bc82' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
@@ -417,6 +417,28 @@
     .ytmusic-card { --accent: #ff4d6d; }
     .ytmusic-card::after { background: radial-gradient(circle, rgba(255,77,109,.12), transparent 70%); }
     .ytmusic-card .download-button { background: #ef4444; color: #fff; }
+    .english4u-card { --accent: #58cc02; }
+    .english4u-card::after { background: radial-gradient(circle, rgba(88,204,2,.2), rgba(57,189,248,.09) 48%, transparent 72%); }
+    .english4u-card .download-button { background: linear-gradient(135deg, #58cc02, #46a302); color: #12280d; box-shadow: 0 3px 0 #347a00; }
+    .english4u-card .download-button:hover { filter: brightness(1.06); }
+    .english4u-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      margin-left: 6px;
+      border-radius: 999px;
+      font-size: .64rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      color: #12280d;
+      background: #58cc02;
+      vertical-align: middle;
+    }
+    .e4u-mascot-bob { transform-origin: 70px 70px; animation: e4u-bob 2.8s ease-in-out infinite; }
+    .e4u-spark { transform-origin: center; animation: e4u-twinkle 2.1s ease-in-out infinite; }
+    .e4u-spark-b { animation-delay: .8s; }
+    @keyframes e4u-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3.5px) rotate(1.5deg); } }
+    @keyframes e4u-twinkle { 0%, 100% { opacity: .65; transform: scale(.86); } 50% { opacity: 1; transform: scale(1.16); } }
     .save365-card { --accent: #ff6482; }
     .save365-card::after { background: radial-gradient(circle, rgba(255,45,85,.18), transparent 70%); }
     .save365-card .download-button { background: linear-gradient(135deg, #ff2d55, #ff6482); color: #fff; }
@@ -716,7 +738,7 @@
           </div>
           <div class="hero-meta">
             <span>Android 7.0+</span>
-            <span>Six Android apps</span>
+            <span>Seven Android apps</span>
           </div>
         </div>
 
@@ -793,15 +815,68 @@
           <p class="eyebrow">01 / The collection</p>
           <h2 id="apps-title">Pick your app.</h2>
         </div>
-        <p>Download apps for video, music, daily savings, or saving links.</p>
+        <p>Download apps for English speaking, video, music, daily savings, or saving links.</p>
       </div>
 
       <div class="app-grid">
+        <div class="app-shell reveal" id="english4u">
+          <article class="app-card english4u-card" aria-labelledby="english4u-title" data-tilt data-scene>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="card-index">01 / SPEAKING <span class="english4u-badge">NEW</span></span>
+                <span class="version">v3.0 • Android 7.0+</span>
+              </div>
+              <div class="app-art" aria-hidden="true">
+                <svg class="play-art" viewBox="0 0 140 140" fill="none">
+                  <defs>
+                    <linearGradient id="e4u-tile" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#192519"/>
+                      <stop offset="100%" stop-color="#121c22"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="play-ring loop" cx="70" cy="70" r="52" stroke="#58cc02" stroke-opacity=".65" stroke-width=".9"/>
+                  <circle class="play-ring play-ring-two loop" cx="70" cy="70" r="52" stroke="#39bdf8" stroke-opacity=".45" stroke-width=".9"/>
+                  <g class="e4u-mascot-bob loop">
+                    <rect x="30" y="30" width="80" height="80" rx="22" fill="url(#e4u-tile)" stroke="#58cc02" stroke-opacity=".55" stroke-width="1.5"/>
+                    <path d="M51 54h44c5 0 8 3 8 8v17c0 5-3 8-8 8h-5l-7 7-2-7H67" fill="#39bdf8" stroke="#182124" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="M47 47c-5 0-9 4-9 9v17c0 5 4 9 9 9h4l-2 9 11-9h23c5 0 9-4 9-9V56c0-5-4-9-9-9H47Z" fill="#b8ef83" stroke="#182124" stroke-width="2.4" stroke-linejoin="round"/>
+                    <path d="M45 58v-2c0-2 2-4 4-4h14" stroke="#eeffd3" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="57" cy="65" r="2.2" fill="#182124"/>
+                    <circle cx="72" cy="65" r="2.2" fill="#182124"/>
+                    <ellipse cx="52" cy="70.5" rx="2.8" ry="1.5" fill="#ff785e"/>
+                    <ellipse cx="77" cy="70.5" rx="2.8" ry="1.5" fill="#ff785e"/>
+                    <path d="M60.5 71q4 5.5 8 0" stroke="#182124" stroke-width="2.2" stroke-linecap="round"/>
+                    <path class="e4u-spark loop" d="M98 39v9m-4.5-4.5h9" stroke="#ffc83d" stroke-width="2.6" stroke-linecap="round"/>
+                    <path class="e4u-spark e4u-spark-b loop" d="M41 96v7m-3.5-3.5h7" stroke="#39bdf8" stroke-width="2.2" stroke-linecap="round"/>
+                  </g>
+                </svg>
+              </div>
+              <h3 id="english4u-title">English4u</h3>
+              <p class="website">Offline English speaking coach · <a href="https://github.com/Pruthviraj141/English4u" target="_blank" rel="noreferrer">GitHub</a></p>
+              <ul class="features">
+                <li>100-level Fluency Journey with 1,000 authored sentences</li>
+                <li>Bundled US &amp; UK Kokoro studio voices (1,464 clips)</li>
+                <li>Smart sentence-aware mic &amp; live word highlighting</li>
+                <li>Lightweight SVG animations &amp; neutral dark mode</li>
+              </ul>
+              <div class="card-download">
+                <a class="button download-button" href="apks/English4u.apk" download="English4u.apk">
+                  Download English4u
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </a>
+                <p class="file-note">English4u.apk · 47.7 MB · Direct Fastly CDN</p>
+              </div>
+            </div>
+          </article>
+        </div>
+
         <div class="app-shell reveal">
           <article class="app-card" aria-labelledby="video-title" data-tilt data-scene>
             <div class="card-content">
               <div class="card-top">
-                <span class="card-index">01 / WATCH</span>
+                <span class="card-index">02 / WATCH</span>
                 <span class="version">v1.0 • Android 7.0+</span>
               </div>
               <div class="app-art" aria-hidden="true">
@@ -841,7 +916,7 @@
           <article class="app-card music-card" aria-labelledby="music-title" data-tilt data-scene>
             <div class="card-content">
               <div class="card-top">
-                <span class="card-index">02 / LISTEN</span>
+                <span class="card-index">03 / LISTEN</span>
                 <span class="version">v1.0 • Android 7.0+</span>
               </div>
               <div class="app-art" aria-hidden="true">
@@ -881,7 +956,7 @@
           <article class="app-card ytmusic-card" aria-labelledby="ytmusic-title" data-tilt data-scene>
             <div class="card-content">
               <div class="card-top">
-                <span class="card-index">03 / YT MUSIC</span>
+                <span class="card-index">04 / YT MUSIC</span>
                 <span class="version">v1.0 • Android 7.0+</span>
               </div>
               <div class="app-art" aria-hidden="true">
@@ -920,7 +995,7 @@
           <article class="app-card tv-card" style="--accent:#4ade80" aria-labelledby="tv-title" data-tilt data-scene>
             <div class="card-content">
               <div class="card-top">
-                <span class="card-index">04 / ANDROID TV</span>
+                <span class="card-index">05 / ANDROID TV</span>
                 <span class="version">v1.1 • Android TV 7.0+</span>
               </div>
               <div class="app-art" aria-hidden="true">
@@ -955,7 +1030,7 @@
           <article class="app-card save365-card" aria-labelledby="save365-title" data-tilt data-scene>
             <div class="card-content">
               <div class="card-top">
-                <span class="card-index">05 / SAVE365</span>
+                <span class="card-index">06 / SAVE365</span>
                 <span class="version">v1.0 • Android 7.0+</span>
               </div>
               <div class="app-art" aria-hidden="true">
@@ -1014,7 +1089,7 @@
           <article class="app-card bookmymark-card" aria-labelledby="bookmymark-title" data-tilt data-scene>
             <div class="card-content">
               <div class="card-top">
-                <span class="card-index">06 / BOOKMARKS</span>
+                <span class="card-index">07 / BOOKMARKS</span>
                 <span class="version">v1.1.4 • Android 7.0+</span>
               </div>
               <div class="app-art" aria-hidden="true">
@@ -1105,7 +1180,7 @@
           <details>
             <summary>What do these apps actually open?</summary>
             <div class="faq-answer">
-              <p>Video opens YouTube, Music opens Spotify, YT Music opens YouTube Music, YouTube TV opens youtube.com/tv, Save365 is an offline savings ledger with home-screen widgets, and BookMyMark saves and organizes links.</p>
+              <p>English4u is an offline English speaking coach with a 100-level Fluency Journey and US/UK Kokoro voices. Video opens YouTube, Music opens Spotify, YT Music opens YouTube Music, YouTube TV opens youtube.com/tv, Save365 is an offline savings ledger with home-screen widgets, and BookMyMark saves and organizes links.</p>
             </div>
           </details>
           <details>
