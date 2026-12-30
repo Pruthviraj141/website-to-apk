@@ -434,10 +434,14 @@
       background: #58cc02;
       vertical-align: middle;
     }
+    .english4u-card .app-art { height: 172px; }
+    .english4u-card .play-art { width: 168px; height: 168px; }
     .e4u-mascot-bob { transform-origin: 70px 70px; animation: e4u-bob 2.8s ease-in-out infinite; }
+    .e4u-eyes { transform-box: fill-box; transform-origin: center; animation: e4u-blink 5.6s ease-in-out infinite; }
     .e4u-spark { transform-origin: center; animation: e4u-twinkle 2.1s ease-in-out infinite; }
     .e4u-spark-b { animation-delay: .8s; }
     @keyframes e4u-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3.5px) rotate(1.5deg); } }
+    @keyframes e4u-blink { 0%, 43%, 49%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.12); } }
     @keyframes e4u-twinkle { 0%, 100% { opacity: .65; transform: scale(.86); } 50% { opacity: 1; transform: scale(1.16); } }
     .save365-card { --accent: #ff6482; }
     .save365-card::after { background: radial-gradient(circle, rgba(255,45,85,.18), transparent 70%); }
@@ -829,25 +833,40 @@
               <div class="app-art" aria-hidden="true">
                 <svg class="play-art" viewBox="0 0 140 140" fill="none">
                   <defs>
-                    <linearGradient id="e4u-tile" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#192519"/>
-                      <stop offset="100%" stop-color="#121c22"/>
+                    <linearGradient id="e4u-tile" x2="1" y2="1">
+                      <stop stop-color="#293d2b"/>
+                      <stop offset="1" stop-color="#121c22"/>
+                    </linearGradient>
+                    <linearGradient id="e4u-face" x2=".7" y2="1">
+                      <stop stop-color="#ddffa4"/>
+                      <stop offset="1" stop-color="#84df38"/>
+                    </linearGradient>
+                    <linearGradient id="e4u-reply" x2="1" y2="1">
+                      <stop stop-color="#8ceaff"/>
+                      <stop offset="1" stop-color="#279bf3"/>
                     </linearGradient>
                   </defs>
                   <circle class="play-ring loop" cx="70" cy="70" r="52" stroke="#58cc02" stroke-opacity=".65" stroke-width=".9"/>
                   <circle class="play-ring play-ring-two loop" cx="70" cy="70" r="52" stroke="#39bdf8" stroke-opacity=".45" stroke-width=".9"/>
                   <g class="e4u-mascot-bob loop">
-                    <rect x="30" y="30" width="80" height="80" rx="22" fill="url(#e4u-tile)" stroke="#58cc02" stroke-opacity=".55" stroke-width="1.5"/>
-                    <path d="M51 54h44c5 0 8 3 8 8v17c0 5-3 8-8 8h-5l-7 7-2-7H67" fill="#39bdf8" stroke="#182124" stroke-width="2.4" stroke-linejoin="round"/>
-                    <path d="M47 47c-5 0-9 4-9 9v17c0 5 4 9 9 9h4l-2 9 11-9h23c5 0 9-4 9-9V56c0-5-4-9-9-9H47Z" fill="#b8ef83" stroke="#182124" stroke-width="2.4" stroke-linejoin="round"/>
-                    <path d="M45 58v-2c0-2 2-4 4-4h14" stroke="#eeffd3" stroke-width="2.8" stroke-linecap="round"/>
-                    <circle cx="57" cy="65" r="2.2" fill="#182124"/>
-                    <circle cx="72" cy="65" r="2.2" fill="#182124"/>
-                    <ellipse cx="52" cy="70.5" rx="2.8" ry="1.5" fill="#ff785e"/>
-                    <ellipse cx="77" cy="70.5" rx="2.8" ry="1.5" fill="#ff785e"/>
-                    <path d="M60.5 71q4 5.5 8 0" stroke="#182124" stroke-width="2.2" stroke-linecap="round"/>
-                    <path class="e4u-spark loop" d="M98 39v9m-4.5-4.5h9" stroke="#ffc83d" stroke-width="2.6" stroke-linecap="round"/>
-                    <path class="e4u-spark e4u-spark-b loop" d="M41 96v7m-3.5-3.5h7" stroke="#39bdf8" stroke-width="2.2" stroke-linecap="round"/>
+                    <rect x="24" y="27" width="92" height="92" rx="25" fill="#0a1011"/>
+                    <rect x="24" y="23" width="92" height="92" rx="25" fill="url(#e4u-tile)" stroke="#a4e66b" stroke-opacity=".55" stroke-width="1.5"/>
+                    <path d="M67 56h34a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10h-3l-9 9-1-9H67" fill="url(#e4u-reply)" stroke="#162d35" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M95 68h7m-6 6h4" stroke="#d1f8ff" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M45 44h35a12 12 0 0 1 12 12v19a12 12 0 0 1-12 12H60L47 97l2-10h-4a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12Z" fill="#16281c" opacity=".55" transform="translate(0 3)"/>
+                    <path d="M45 44h35a12 12 0 0 1 12 12v19a12 12 0 0 1-12 12H60L47 97l2-10h-4a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12Z" fill="url(#e4u-face)" stroke="#243929" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M41 57a6 6 0 0 1 6-6h15" stroke="#f4ffdb" stroke-width="2.8" stroke-linecap="round"/>
+                    <g class="e4u-eyes loop" fill="#192d24">
+                      <ellipse cx="53" cy="65" rx="2.8" ry="3.5"/>
+                      <ellipse cx="72" cy="65" rx="2.8" ry="3.5"/>
+                      <circle cx="54" cy="64" r=".85" fill="#f6ffec"/>
+                      <circle cx="73" cy="64" r=".85" fill="#f6ffec"/>
+                    </g>
+                    <ellipse cx="47" cy="72" rx="3.7" ry="1.9" fill="#fb8d77"/>
+                    <ellipse cx="78" cy="72" rx="3.7" ry="1.9" fill="#fb8d77"/>
+                    <path d="M57.5 72.5q5 7 10 0" stroke="#192d24" stroke-width="2.4" stroke-linecap="round"/>
+                    <path class="e4u-spark loop" d="M101 33q.7 5 5.5 5.5-4.8.7-5.5 5.5-.7-4.8-5.5-5.5 4.8-.5 5.5-5.5Z" fill="#ffd76e"/>
+                    <path class="e4u-spark e4u-spark-b loop" d="M31 100v8m-4-4h8" stroke="#72d8ff" stroke-width="2" stroke-linecap="round"/>
                   </g>
                 </svg>
               </div>
@@ -868,13 +887,6 @@
                   </svg>
                 </a>
                 <p class="file-note">English4u.apk · 56.5 MB · Direct Fastly CDN</p>
-                <a class="button download-button" href="apks/English4u-Voice-Preview.apk" download="English4u-Voice-Preview.apk">
-                  Download Voice Preview
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </a>
-                <p class="file-note">Installs alongside English4u · Direct Fastly CDN</p>
               </div>
             </div>
           </article>
